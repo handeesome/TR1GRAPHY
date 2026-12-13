@@ -17,7 +17,7 @@ const pairs = [
   [0, 3],
   [2, 5],
 ];
-const first = series.findIndex((p) => p.id === "P04");
+const first = series.findIndex((p) => p.id === "P08");
 ---
 
 <div class="gallery">
@@ -51,7 +51,12 @@ const first = series.findIndex((p) => p.id === "P04");
       <h1 class="sr">Selected diptychs</h1>
       <div class="pairing" aria-live="polite">
         {series.map((p, i) => (
-          <a href={link(p.id)} class="diptych" hidden={i !== first}>
+          <a
+            href={link(p.id)}
+            class="diptych"
+            class:list={{ landscape: p.cover.width > p.cover.height }}
+            hidden={i !== first}
+          >
             <div class="large">
               <Photo
                 photo={p.photos[pairs[i][0]]}
@@ -262,6 +267,20 @@ const first = series.findIndex((p) => p.id === "P04");
   .large :global(img) {
     width: auto;
     max-height: 66svh;
+  }
+  @media (min-width: 701px) {
+    .diptych.landscape:not([hidden]) {
+      width: min(88vw, 145svh);
+      column-gap: 6%;
+    }
+    .landscape .large {
+      align-self: start;
+      margin-top: 5svh;
+    }
+    .landscape .counterpart {
+      align-self: end;
+      margin-bottom: 5svh;
+    }
   }
   .counterpart {
     animation-delay: 0.065s;

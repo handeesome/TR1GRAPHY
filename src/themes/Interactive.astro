@@ -4,7 +4,18 @@ import Photo from "../components/Photo.astro";
 const { view, project } = Astro.props as ThemeProps;
 const link = (page: string) => url("t06", page);
 const num = (n: number) => String(n).padStart(2, "0");
-const first = 2;
+const first = series.findIndex((p) => p.id === "P01");
+// Use detail shots in the fan instead of repeating the other themes' covers.
+const fanFrames: Record<string, number> = {
+  P01: 4,
+  P02: 8,
+  P03: 9,
+  P04: 9,
+  P05: 2,
+  P06: 1,
+  P07: 6,
+  P08: 4,
+};
 const next =
   series[(series.findIndex((p) => p.id === project?.id) + 1) % series.length];
 ---
@@ -47,7 +58,7 @@ const next =
             data-name={p.title}
           >
             <Photo
-              photo={i === first ? p.photos[4] : p.cover}
+              photo={p.photos[fanFrames[p.id] - 1] ?? p.cover}
               sizes="(max-width:700px) 55vw, 29vw"
               eager
             />

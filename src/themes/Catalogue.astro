@@ -5,6 +5,9 @@ const { view, project } = Astro.props as ThemeProps;
 const link = (v = "home") => url("t03", v);
 const next = series[(series.indexOf(project) + 1) % 8];
 const no = (i: number) => String(i + 1).padStart(2, "0");
+// Lead with the second half of the collection on the plate wall only.
+const records =
+  view === "home" ? [...series.slice(4), ...series.slice(0, 4)] : series;
 ---
 
 <div class="catalog">
@@ -69,7 +72,7 @@ const no = (i: number) => String(i + 1).padStart(2, "0");
         <button id="clear">Reset ↺</button>
       </div>
       <div class:list={["sheets", { compact: view === "index" }]}>
-        {series.map((p) => (
+        {records.map((p) => (
           <a
             class="record"
             href={link(p.id)}

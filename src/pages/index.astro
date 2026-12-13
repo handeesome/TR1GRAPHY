@@ -4,12 +4,24 @@ import Frame from "../components/Frame.astro";
 import Save from "../components/Save.astro";
 import { themes } from "../data/studio";
 import { references } from "../data/references";
+import { url } from "../data/series";
+// Keep each edit varied across the six themes and link to the exact view shown.
+const edits = [
+  ["P01", "P05", "P06", "P07", "P08", "P02"],
+  ["P07", "P08", "P01", "P02", "P03", "P05"],
+];
 ---
 
 <Studio title="Design Showroom">
   <span slot="title">
     Design <i>Showroom</i>
   </span>
+  <select slot="actions" aria-label="Showroom selection" id="selection">
+    <option value="0">Homepages</option>
+    {edits.map((_, i) => (
+      <option value={i + 1}>Photo essays · 0{i + 1}</option>
+    ))}
+  </select>
   <a class="action" slot="actions" href="/compare/">
     <svg
       aria-hidden="true"
@@ -24,8 +36,13 @@ import { references } from "../data/references";
     Compare themes
   </a>
   <div class="grid">
-    {themes.map((t) => (
-      <article>
+    {themes.map((t, i) => (
+      <article
+        data-views={JSON.stringify([
+          t.href,
+          ...edits.map((edit) => url(t.id, edit[i])),
+        ])}
+      >
         <a href={t.href} aria-label={"Enter " + t.name} class="thumb">
           <Frame href={t.href} />
         </a>
@@ -65,7 +82,41 @@ import { references } from "../data/references";
     ))}
   </div>
 </Studio>
+<script>
+  const picker = document.querySelector<HTMLSelectElement>("#selection")!;
+  function selectEdit() {
+    const location = new URL(window.location.href);
+    if (picker.value === "0") location.searchParams.delete("edit");
+    else location.searchParams.set("edit", picker.value);
+    history.replaceState(history.state, "", location);
+    document
+      .querySelectorAll<HTMLElement>("article[data-views]")
+      .forEach((card) => {
+        const path = JSON.parse(card.dataset.views!)[picker.selectedIndex];
+        const frame = card.querySelector("iframe")!;
+        if (frame.getAttribute("src") !== path) frame.src = path;
+        card
+          .querySelectorAll<HTMLAnchorElement>(
+            ".thumb, h2 a, :scope > .line > .go",
+          )
+          .forEach((link) => (link.href = path));
+      });
+  }
+  const edit = new URLSearchParams(location.search).get("edit");
+  if (edit && [...picker.options].some((o) => o.value === edit))
+    picker.value = edit;
+  picker.onchange = selectEdit;
+  selectEdit();
+</script>
 <style>
+  @media (max-width: 520px) {
+    #selection,
+    #selection + a {
+      font-size: 13px;
+      padding: 10px 8px;
+      gap: 6px;
+    }
+  }
   .traits {
     font-size: 14px;
     color: var(--muted);
