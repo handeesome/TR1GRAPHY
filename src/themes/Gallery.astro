@@ -1,0 +1,491 @@
+---
+import { series, url, type ThemeProps } from "../data/series";
+import Photo from "../components/Photo.astro";
+
+const { view, project } = Astro.props as ThemeProps;
+const link = (page: string) => url("t04", page);
+const number = (value: number) => String(value).padStart(2, "0");
+const next =
+  series[(series.findIndex((p) => p.id === project?.id) + 1) % series.length];
+const pairs = [
+  [7, 8],
+  [6, 7],
+  [4, 0],
+  [0, 6],
+  [1, 5],
+  [4, 0],
+  [0, 3],
+  [2, 5],
+];
+const first = series.findIndex((p) => p.id === "P04");
+---
+
+<div class="gallery">
+  <header>
+    <a href={link("home")} class="signature">
+      TR1GRAPHY
+    </a>
+    <nav aria-label="Gallery">
+      <a
+        href={link("home")}
+        aria-current={view === "home" ? "page" : undefined}
+      >
+        Selections
+      </a>
+      <a
+        href={link("index")}
+        aria-current={view === "index" ? "page" : undefined}
+      >
+        Works
+      </a>
+      <a
+        href={link("about")}
+        aria-current={view === "about" ? "page" : undefined}
+      >
+        About
+      </a>
+    </nav>
+  </header>
+  {view === "home" ? (
+    <section class="selection">
+      <h1 class="sr">Selected diptychs</h1>
+      <div class="pairing" aria-live="polite">
+        {series.map((p, i) => (
+          <a href={link(p.id)} class="diptych" hidden={i !== first}>
+            <div class="large">
+              <Photo
+                photo={p.photos[pairs[i][0]]}
+                sizes="(max-width: 700px) 64vw, 38vw"
+                eager={i === first}
+              />
+            </div>
+            <div class="counterpart">
+              <Photo
+                photo={p.photos[pairs[i][1]]}
+                sizes="(max-width: 700px) 35vw, 21vw"
+                eager={i === first}
+              />
+            </div>
+            <div class="caption">
+              <span class="small">No. {number(i + 1)}</span>
+              <span class="subject">{p.title}</span>
+              <span class="explore">View series ↗</span>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div class="turn">
+        <button type="button" aria-label="Previous diptych">
+          ←
+        </button>
+        <span class="small">
+          <span data-count>{number(first + 1)}</span>　/　
+          {number(series.length)}
+        </span>
+        <button type="button" aria-label="Next diptych">
+          →
+        </button>
+      </div>
+    </section>
+  ) : view === "index" ? (
+    <section class="works">
+      <h1>
+        Selected works <sup>{number(series.length)}</sup>
+      </h1>
+      <div class="wall">
+        {series.map((p, i) => (
+          <a href={link(p.id)}>
+            <Photo photo={p.cover} sizes="(max-width: 700px) 43vw, 25vw" />
+            <div class="tag">
+              <span class="small">{number(i + 1)}</span> {p.title}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  ) : view === "about" ? (
+    <section class="bio">
+      <div>
+        <h1>TR1GRAPHY</h1>
+        <p>Photographer &amp; visual storyteller</p>
+        <p>
+          A hand leaves the page. A singer pauses between lines. I look for the
+          gestures that hold a moment together, from rehearsal rooms to book
+          fairs.
+        </p>
+        <a href={link("index")}>Selected works ↗</a>
+      </div>
+      <Photo photo={series[1].photos[1]} sizes="40vw" eager />
+    </section>
+  ) : (
+    <section class="show">
+      <div class="label">
+        <h1>{project.title}</h1>
+        <p>{project.category}</p>
+        <time class="small" datetime={project.date}>
+          {project.date.replaceAll("-", " · ")}
+        </time>
+      </div>
+      {project.photos.map((photo, i) => (
+        <figure>
+          <Photo
+            photo={photo}
+            sizes="(max-width: 700px) 87vw, 50vw"
+            eager={i === 0}
+          />
+          <figcaption class="small">Plate {number(i + 1)}</figcaption>
+        </figure>
+      ))}
+      <a href={link(next.id)} class="continue">
+        <span class="small">Next series</span>
+        {next.title} →
+      </a>
+    </section>
+  )}
+</div>
+<script>
+  const stage = document.querySelector<HTMLElement>(".selection");
+  if (stage) {
+    const links = Array.from(
+      stage.querySelectorAll<HTMLAnchorElement>(".diptych"),
+    );
+    let current = links.findIndex((a) => !a.hidden);
+    const step = (n: number) => {
+      const wasFocused = links[current] === document.activeElement;
+      links[current].hidden = true;
+      current = (current + n + links.length) % links.length;
+      links[current].hidden = false;
+      stage.querySelector("[data-count]")!.textContent = String(
+        current + 1,
+      ).padStart(2, "0");
+      if (wasFocused) links[current].focus({ preventScroll: true });
+    };
+    stage
+      .querySelectorAll("button")
+      .forEach((b, i) => (b.onclick = () => step(i ? 1 : -1)));
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    });
+  }
+</script>
+<style>
+  .gallery {
+    background: #fff;
+    color: #1b1b19;
+    min-height: 100svh;
+    padding: 0 4.5vw 5rem;
+    font: 400 14px/1.4 var(--sans);
+    letter-spacing: -0.02em;
+  }
+  header,
+  nav,
+  .turn,
+  .caption,
+  .tag {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    height: clamp(76px, 11svh, 128px);
+    justify-content: space-between;
+  }
+  .signature {
+    font: normal clamp(23px, 2.2vw, 44px)/1 var(--serif);
+    letter-spacing: -0.07em;
+  }
+  nav {
+    gap: 3vw;
+  }
+  nav a {
+    padding-block: 12px;
+  }
+  nav a:hover,
+  nav a[aria-current],
+  .explore,
+  .bio a {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+  .small,
+  sup {
+    font: 12px/1.5 var(--mono);
+    letter-spacing: 0.015em;
+    color: #5d5d59;
+  }
+  h1,
+  .subject,
+  .continue {
+    font:
+      400 clamp(38px, 5vw, 90px)/1.1 var(--serif),
+      var(--zh);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .sr {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .gallery:has(.selection) {
+    padding-bottom: 0;
+  }
+  .selection {
+    position: relative;
+  }
+  .diptych:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    align-items: center;
+    column-gap: 10%;
+    width: min(78vw, 116svh);
+    min-height: 80svh;
+    margin: auto;
+    grid-template-rows: minmax(66svh, auto) 13svh;
+  }
+  .large,
+  .counterpart {
+    display: grid;
+    justify-items: center;
+    animation: hang 0.56s ease-out both;
+  }
+  .large :global(img) {
+    width: auto;
+    max-height: 66svh;
+  }
+  .counterpart {
+    animation-delay: 0.065s;
+  }
+  .counterpart :global(img) {
+    width: 86%;
+    max-height: 38svh;
+    object-fit: contain;
+  }
+  .caption {
+    grid-column: 1/-1;
+    gap: 2vw;
+    animation: hang 0.4s ease-out;
+  }
+  .subject {
+    font-size: clamp(22px, 2vw, 36px);
+  }
+  .explore {
+    font-size: 13px;
+  }
+  .turn {
+    position: absolute;
+    bottom: 0;
+    right: calc((100% - min(78vw, 116svh)) / 2);
+    height: 13svh;
+    gap: 10px;
+  }
+  .turn button {
+    width: 44px;
+    height: 44px;
+    font-size: 24px;
+  }
+  .turn button:hover {
+    color: #766851;
+  }
+  @keyframes hang {
+    from {
+      opacity: 0.1;
+      transform: translateY(7px);
+    }
+  }
+  .works {
+    padding: 6svh 7vw;
+  }
+  .wall {
+    margin-top: 9svh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12svh 11vw;
+    align-items: center;
+  }
+  .wall a {
+    width: 84%;
+  }
+  .wall a:nth-child(4n + 2),
+  .wall a:nth-child(4n + 3) {
+    width: 70%;
+    justify-self: end;
+  }
+  .wall :global(img) {
+    width: 100%;
+    transition: opacity 0.3s;
+  }
+  @media (hover: hover) {
+    .wall:has(a:hover) a:not(:hover) :global(img) {
+      opacity: 0.55;
+    }
+  }
+  .tag {
+    gap: 1.5em;
+    margin-top: 14px;
+    font-size: 16px;
+  }
+  .bio,
+  .show {
+    margin: 6vh 7vw;
+    display: grid;
+    grid-template-columns: 4fr 5fr;
+    gap: 14svh 9vw;
+    align-items: center;
+  }
+  .bio h1 {
+    font-size: 4.1vw;
+  }
+  .bio p {
+    margin: 18px 0 34px;
+    max-width: 34ch;
+  }
+  .bio p + p {
+    font: clamp(20px, 2.2vw, 40px)/1.25 var(--serif);
+  }
+  .show h1 {
+    font-size: clamp(38px, 4.3vw, 84px);
+  }
+  .label p {
+    margin: 20px 0 6px;
+  }
+  .show figure :global(img) {
+    max-height: 74svh;
+    width: auto;
+  }
+  .show figure:nth-of-type(4n + 2) {
+    justify-self: end;
+    width: 78%;
+  }
+  .show figure:nth-of-type(4n + 3) {
+    width: 62%;
+  }
+  .show figure:nth-of-type(4n) {
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+  .show figcaption {
+    margin-top: 12px;
+  }
+  .continue {
+    grid-column: 1/-1;
+    justify-self: end;
+    font-size: clamp(30px, 4vw, 68px);
+  }
+  .continue span {
+    display: block;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 900px), (max-aspect-ratio: 4/5) {
+    .diptych:not([hidden]) {
+      width: 88vw;
+      grid-template-rows: 60svh auto;
+      min-height: 0;
+      align-items: center;
+    }
+    .large :global(img) {
+      max-height: 56svh;
+    }
+    .counterpart :global(img) {
+      width: 100%;
+    }
+    .caption {
+      justify-content: center;
+      gap: 18px;
+    }
+    .turn {
+      position: static;
+      justify-content: center;
+      height: 10svh;
+    }
+  }
+  @media (max-width: 700px) {
+    .gallery {
+      padding-inline: 5vw;
+    }
+    header {
+      height: 76px;
+    }
+    nav {
+      gap: 3.6vw;
+      font-size: 12px;
+    }
+    .signature {
+      font-size: 20px;
+    }
+    .gallery:has(.selection) {
+      padding-bottom: 64px;
+    }
+    .diptych:not([hidden]) {
+      grid-template-columns: 1.55fr 1fr;
+      gap: 3svh 4%;
+      width: 100%;
+      grid-template-rows: minmax(47svh, auto) auto;
+    }
+    .large {
+      align-self: start;
+      margin-top: 6svh;
+    }
+    .counterpart {
+      align-self: end;
+      margin-bottom: 3svh;
+    }
+    .caption {
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+    .turn {
+      margin-top: 1svh;
+    }
+    .works {
+      padding: 4vh 0;
+    }
+    .works h1 {
+      font-size: 36px;
+    }
+    .wall {
+      margin-top: 7svh;
+      gap: 6svh 6vw;
+    }
+    .wall a:nth-child(n) {
+      width: 100%;
+    }
+    .wall a:nth-child(even) {
+      margin-top: 6svh;
+    }
+    .tag {
+      font-size: 14px;
+      display: block;
+    }
+    .tag span {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .bio,
+    .show {
+      grid-template-columns: 1fr;
+      gap: 7svh;
+      margin: 5svh 0;
+    }
+    .bio h1 {
+      font-size: 12vw;
+    }
+    .show figure:nth-of-type(4n + 3) {
+      width: 80%;
+    }
+    .show figure:nth-of-type(4n + 1) {
+      justify-self: center;
+    }
+  }
+</style>

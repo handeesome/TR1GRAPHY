@@ -1,0 +1,420 @@
+---
+import { series, url, type ThemeProps } from "../data/series";
+import Photo from "../components/Photo.astro";
+const { view, project } = Astro.props as ThemeProps;
+const link = (v = "home") => url("t03", v);
+const next = series[(series.indexOf(project) + 1) % 8];
+const no = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<div class="catalog">
+  <header>
+    <a class="identity" href={link()}>
+      TR1GRAPHY
+    </a>
+    <div class="mono">
+      Photographic records
+      <br />
+      2026 Edition　/　01–08
+    </div>
+    <nav>
+      <a href={link()} aria-current={view === "home"}>
+        Plates
+      </a>
+      <a href={link("index")} aria-current={view === "index"}>
+        Register
+      </a>
+      <a href={link("about")} aria-current={view === "about"}>
+        Info
+      </a>
+    </nav>
+  </header>
+  {view === "about" ? (
+    <section class="info">
+      <div class="mono">Colophon　/　2026</div>
+      <h1>
+        Eight series.
+        <br />
+        Seventy-two frames.
+      </h1>
+      <p>
+        TR1GRAPHY is a photographic practice following gestures, objects and the
+        spaces around them. This register keeps the original sequence of each
+        series. Select a plate to read it at full size.
+      </p>
+      <a href={link("index")}>Browse the register →</a>
+    </section>
+  ) : view === "index" || view === "home" ? (
+    <>
+      <div class="heading">
+        <h1>
+          Visual Catalogue<sup> (08)</sup>
+        </h1>
+        <div class="controls">
+          <button data-grid aria-pressed={view === "home"}>
+            Grid
+          </button>
+          <button data-list aria-pressed={view === "index"}>
+            List
+          </button>
+        </div>
+      </div>
+      <div class="filters mono">
+        <span id="total">08 series</span>
+        <input
+          type="search"
+          aria-label="Search catalogue"
+          placeholder="Find a title or subject"
+        />
+        <button id="clear">Reset ↺</button>
+      </div>
+      <div class:list={["sheets", { compact: view === "index" }]}>
+        {series.map((p) => (
+          <a
+            class="record"
+            href={link(p.id)}
+            data-term={[p.id, p.title, p.date, p.category].join(" ")}
+          >
+            <div class="mono code">
+              <span>{p.id} / 09</span>
+              <span>↗</span>
+            </div>
+            <div class="contact">
+              {p.photos.map((ph, j) => (
+                <div class:list={["unit", { lead: ph === p.cover }]}>
+                  <Photo photo={ph} sizes="(max-width:700px) 18vw, 8vw" />
+                  <small>{no(j)}</small>
+                </div>
+              ))}
+            </div>
+            <h2>{p.title}</h2>
+            <span class="subject">{p.category}</span>
+            <time>{p.date}</time>
+          </a>
+        ))}
+      </div>
+      <p hidden id="none">
+        No records match. Try another subject or reset the register.
+      </p>
+    </>
+  ) : (
+    <>
+      <div class="heading">
+        <h1>{project.title}</h1>
+        <a class="mono" href={link("index")}>
+          ↖ Register
+        </a>
+      </div>
+      <div class="filters mono">
+        <span>
+          {project.id} / {project.date}
+        </span>
+        <span>{project.category}</span>
+        <span>9 plates</span>
+      </div>
+      <div class="plates">
+        {project.photos.map((ph, i) => (
+          <figure>
+            <Photo photo={ph} />
+            <figcaption class="mono">
+              {project.id} — {no(i)} <span>↗</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="heading">
+        <span class="mono">Next record</span>
+        <a href={link(next.id)}>{next.title} →</a>
+      </div>
+    </>
+  )}
+</div>
+<script>
+  const sheets = document.querySelector(".sheets");
+  if (sheets) {
+    const input = document.querySelector<HTMLInputElement>(".filters input")!;
+    const grid = document.querySelector<HTMLButtonElement>("[data-grid]")!,
+      list = document.querySelector<HTMLButtonElement>("[data-list]")!;
+    function switchView(compact: boolean) {
+      sheets!.classList.toggle("compact", compact);
+      grid.setAttribute("aria-pressed", String(!compact));
+      list.setAttribute("aria-pressed", String(compact));
+    }
+    grid.onclick = () => switchView(false);
+    list.onclick = () => switchView(true);
+    const filter = () => {
+      let total = 0;
+      document.querySelectorAll<HTMLElement>(".record").forEach((r) => {
+        r.hidden = !r.dataset
+          .term!.toLowerCase()
+          .includes(input.value.trim().toLowerCase());
+        if (!r.hidden) total++;
+      });
+      document.querySelector("#total")!.textContent = "0" + total + " series";
+      document.querySelector<HTMLElement>("#none")!.hidden = !!total;
+    };
+    input.oninput = filter;
+    document.querySelector<HTMLButtonElement>("#clear")!.onclick = () => {
+      input.value = "";
+      filter();
+      input.focus();
+    };
+  }
+</script>
+<style>
+  .catalog {
+    --blue: #173dc0;
+    background: #f3f4ef;
+    color: #141714;
+    min-height: 100svh;
+    padding: 0 3vw 100px;
+    letter-spacing: -0.035em;
+  }
+  header,
+  .heading,
+  .controls,
+  .filters,
+  .code,
+  figcaption,
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  header {
+    padding: 20px 0;
+    border-bottom: 2px solid;
+    justify-content: start;
+    gap: 6vw;
+  }
+  .identity {
+    font-weight: 850;
+    font-size: 28px;
+    letter-spacing: -0.075em;
+  }
+  .identity span {
+    font-size: 13px;
+    vertical-align: top;
+  }
+  .mono,
+  time,
+  .subject,
+  small,
+  input {
+    font: 11px var(--mono);
+    letter-spacing: 0;
+  }
+  nav {
+    margin-left: auto;
+  }
+  nav [aria-current="true"],
+  a:hover {
+    color: var(--blue);
+  }
+  .heading {
+    margin: 46px 0 24px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    font-size: 28px;
+  }
+  h1 {
+    font-size: clamp(46px, 6.6vw, 128px);
+    line-height: 1;
+    font-weight: 480;
+    letter-spacing: -0.075em;
+  }
+  sup {
+    font: 16px var(--mono);
+    vertical-align: top;
+    letter-spacing: 0;
+    color: var(--blue);
+  }
+  .controls {
+    font-size: 14px;
+    gap: 0;
+    border: 1px solid;
+  }
+  .controls button {
+    padding: 9px 20px;
+  }
+  .controls [aria-pressed="true"] {
+    background: var(--blue);
+    color: white;
+  }
+  .filters {
+    border-block: 1px solid;
+    padding: 8px 0;
+    margin-bottom: 24px;
+  }
+  input {
+    background: transparent;
+    border: none;
+    flex: 1;
+    padding: 7px;
+    color: inherit;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .sheets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px 1.8vw;
+  }
+  .record {
+    display: block;
+    min-width: 0;
+  }
+  .record[hidden] {
+    display: none;
+  }
+  .code {
+    color: var(--blue);
+    padding-bottom: 8px;
+  }
+  .contact,
+  .plates {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .contact {
+    align-items: center;
+    min-height: 0;
+  }
+  .unit {
+    position: relative;
+  }
+  .unit :global(img) {
+    width: 100%;
+  }
+  .unit small {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 1px 3px;
+    background: #fff;
+    color: #222;
+    font-size: 9px;
+    visibility: hidden;
+  }
+  .record:is(:hover, :focus-visible) small {
+    visibility: visible;
+  }
+  h2 {
+    margin: 10px 0 6px;
+    letter-spacing: -0.04em;
+    font-size: clamp(18px, 1.65vw, 34px);
+    font-weight: 530;
+  }
+  time {
+    float: right;
+  }
+  .compact {
+    display: block;
+  }
+  .compact .record:not([hidden]) {
+    display: grid;
+    grid-template-columns: 10% 14% 1fr 16% 12%;
+    gap: 1vw;
+    align-items: center;
+    border-bottom: 1px solid #a2a299;
+    padding: 10px 0;
+  }
+  .compact .unit:not(.lead) {
+    display: none;
+  }
+  .compact .unit {
+    width: 46px;
+  }
+  .compact .code span + span {
+    display: none;
+  }
+  .compact h2 {
+    margin: 0;
+  }
+  .plates {
+    align-items: center;
+    gap: 36px 2vw;
+  }
+  figcaption {
+    padding: 10px 0;
+    border-bottom: 1px solid;
+  }
+  .info {
+    padding: 10vh 0;
+    max-width: 900px;
+  }
+  .info h1,
+  .info p {
+    margin: 36px 0;
+  }
+  .info p {
+    font: 26px/1.4 var(--serif);
+    max-width: 44ch;
+  }
+  .info a {
+    color: var(--blue);
+  }
+  @media (max-width: 950px) {
+    .sheets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .compact .record:not([hidden]) {
+      grid-template-columns: 10% 10% 1fr 16% 15%;
+    }
+  }
+  @media (max-width: 650px) {
+    .catalog {
+      padding-inline: 5vw;
+    }
+    header .mono,
+    .compact .subject,
+    .compact time {
+      display: none;
+    }
+    .identity {
+      font-size: 19px;
+    }
+    nav {
+      font-size: 13px;
+      gap: 10px;
+    }
+    header {
+      gap: 4px;
+    }
+    .sheets {
+      grid-template-columns: 1fr;
+    }
+    .heading {
+      margin-top: 32px;
+    }
+    .compact .record:not([hidden]) {
+      grid-template-columns: 19% 19% 1fr;
+    }
+    .plates {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .filters {
+      gap: 6px;
+    }
+    .filters input {
+      font-size: 11px;
+    }
+    .filters,
+    .code {
+      flex-wrap: wrap;
+    }
+    .heading a {
+      max-width: 100%;
+    }
+  }
+  @media (max-width: 650px) {
+    .heading h1 sup {
+      display: none;
+    }
+    .heading h1 {
+      font-size: clamp(32px, 10vw, 45px);
+    }
+  }
+</style>

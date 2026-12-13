@@ -1,0 +1,498 @@
+---
+import { series, url, type ThemeProps } from "../data/series";
+import Photo from "../components/Photo.astro";
+import Colors from "./Colors.astro";
+
+const { view, project } = Astro.props as ThemeProps;
+const detail = series.findIndex((p) => p.id === view);
+const next = series[(detail + 1) % series.length];
+const home = url("t02");
+const index = url("t02", "index");
+---
+
+{view === "home" ? (
+  <Colors mode={1} embedded>
+    <header>
+      <a class="sign" href={home} aria-current="page">
+        TR1GRAPHY
+      </a>
+      <span class="subtitle">Photography exhibitions</span>
+      <nav aria-label="Exhibitions">
+        <a href={index}>
+          Programme <sup>08</sup>
+        </a>
+        <a href={url("t02", "about")}>About</a>
+      </nav>
+    </header>
+  </Colors>
+) : (
+  <div
+    class="institution"
+    style={
+      detail >= 0
+        ? { "--wall": project.color, "--text": project.ink }
+        : undefined
+    }
+  >
+    <header>
+      <a class="sign" href={home}>
+        TR1GRAPHY
+      </a>
+      <span class="subtitle">Photography exhibitions</span>
+      <nav aria-label="Exhibitions">
+        <a href={index} aria-current={view === "index" ? "page" : undefined}>
+          Programme <sup>08</sup>
+        </a>
+        <a
+          href={url("t02", "about")}
+          aria-current={view === "about" ? "page" : undefined}
+        >
+          About
+        </a>
+      </nav>
+    </header>
+    {view === "index" ? (
+      <section class="programme">
+        <h1>
+          Programme <span>2026</span>
+        </h1>
+        {series.map((p) => (
+          <a
+            class="row"
+            href={url("t02", p.id)}
+            style={{ "--shade": p.color, "--label": p.ink }}
+          >
+            <span class="number">{p.id.slice(1)}</span>
+            <div class="ticket">
+              <Photo photo={p.cover} sizes="80px" />
+            </div>
+            <h2>{p.title}</h2>
+            <span class="genre">{p.category}</span>
+            <time datetime={p.date}>{p.date.replaceAll("-", ".")}</time>
+            <span class="arrow">↗</span>
+          </a>
+        ))}
+      </section>
+    ) : view === "about" ? (
+      <section class="about">
+        <div class="swatches" aria-label="Choose an exhibition">
+          {series.map((p) => (
+            <a
+              href={home + "#" + p.id}
+              style={{ background: p.color, color: p.ink }}
+              aria-label={p.title}
+            >
+              {p.id.slice(1)}
+            </a>
+          ))}
+        </div>
+        <div>
+          <h1>
+            Eight rooms.
+            <br />
+            One year.
+          </h1>
+          <p>
+            TR1GRAPHY is a photographic practice. These eight series follow the
+            movement of a hand across a page, the light on a singer’s face and
+            the lines in the ground.
+          </p>
+          <p>
+            Each room takes its colour from the photographs inside. Choose a
+            number to step into its light.
+          </p>
+          <a class="return" href={index}>
+            Exhibition programme　↗
+          </a>
+        </div>
+      </section>
+    ) : (
+      <article class="collection">
+        <div class="wall">
+          <span class="number">№ {project.id.slice(1)}</span>
+          <h1>{project.title}</h1>
+          <div>
+            <span>
+              {project.category}　 /　{project.date}
+            </span>
+            <p>{project.note}</p>
+          </div>
+        </div>
+        <div class="hang">
+          {project.photos.map((photo, j) => (
+            <figure>
+              <Photo
+                photo={photo}
+                sizes="(max-width: 740px) 89vw, 42vw"
+                eager={j < 2}
+              />
+              <figcaption>
+                {project.id.slice(1)}　/　{String(j + 1).padStart(2, "0")}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <a
+          class="following"
+          href={url("t02", next.id)}
+          style={{ background: next.color, color: next.ink }}
+        >
+          <span>Next exhibition　/　{next.id.slice(1)}</span>
+          <strong>{next.title} ↗</strong>
+        </a>
+      </article>
+    )}
+  </div>
+)}
+<style>
+  .institution {
+    color: var(--text, #141411);
+    background: var(--wall, #f4f2eb);
+    min-height: 100svh;
+    font-family: var(--sans);
+    padding-bottom: 4rem;
+  }
+  header,
+  nav,
+  .sign {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    padding: 0 0 0.85em;
+    margin: 0 5vw;
+    height: clamp(68px, 9svh, 110px);
+    padding-top: 0.85em;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  }
+  .sign {
+    position: relative;
+    font-weight: 790;
+    letter-spacing: -0.07em;
+    font-size: clamp(19px, 2vw, 34px);
+    gap: 0.5em;
+  }
+  .sign::before,
+  .sign::after {
+    content: "";
+    width: 0.76em;
+    height: 0.76em;
+    box-sizing: border-box;
+    border: 0.088em solid;
+    border-radius: 50%;
+  }
+  .sign::before {
+    margin-right: 0.32em;
+  }
+  .sign::after {
+    position: absolute;
+    left: 0.38em;
+  }
+  .subtitle {
+    margin-left: 4vw;
+    font-size: 14px;
+  }
+  nav {
+    margin-left: auto;
+    gap: 3vw;
+    font-size: clamp(14px, 1.18vw, 21px);
+    letter-spacing: -0.03em;
+  }
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  sup {
+    font: 10px var(--mono);
+  }
+  .programme,
+  .about,
+  .wall,
+  .hang {
+    margin: 0 5vw;
+  }
+  h1 {
+    font-size: clamp(44px, 8vw, 160px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.067em;
+  }
+  .programme h1 {
+    padding: 0.55em 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .programme h1 span {
+    font: 1rem var(--mono);
+    letter-spacing: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 5vw 6vw 1fr 14vw 10vw 4vw;
+    align-items: center;
+    gap: 1vw;
+    border-top: 1px solid #2225;
+    padding: 0.7vw 1.5vw 0.7vw 0;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  .number,
+  .genre,
+  time,
+  figcaption,
+  .wall div span,
+  .following span {
+    font: clamp(11px, 1vw, 18px) var(--mono);
+    letter-spacing: 0.025em;
+  }
+  .row .number {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    height: 100%;
+    background: var(--shade);
+    color: var(--label);
+  }
+  .ticket {
+    width: 4.8vw;
+    height: 6.4vw;
+  }
+  .ticket :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .row h2 {
+    font-size: clamp(22px, 2.8vw, 65px);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .row .arrow {
+    font: 2.2vw var(--sans);
+    text-align: right;
+  }
+  .row:hover,
+  .row:focus-visible {
+    background: var(--shade);
+    color: var(--label);
+  }
+  .about {
+    display: grid;
+    grid-template-columns: 38% 51%;
+    gap: 8%;
+    align-items: center;
+    padding: 7svh 0;
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    gap: 4px;
+  }
+  .swatches a {
+    padding: 2vw;
+    height: 16svh;
+    display: flex;
+    align-items: end;
+    font-size: 2vw;
+    transition: transform 0.25s;
+  }
+  .swatches a:hover {
+    transform: translateY(-0.6vw);
+  }
+  .about p {
+    font: clamp(18px, 1.6vw, 26px)/1.45 var(--serif);
+    margin: 1em 0;
+    max-width: 42ch;
+  }
+  .return {
+    display: inline-block;
+    border-bottom: 1px solid;
+    padding: 1em 0;
+  }
+  .wall {
+    padding: 8svh 0 6svh;
+    display: grid;
+    grid-template-columns: 1fr 5fr 2.5fr;
+    gap: 2vw;
+  }
+  .wall .number {
+    font-size: 2.4vw;
+  }
+  .wall h1 {
+    font-size: clamp(44px, 6.4vw, 130px);
+    text-wrap: balance;
+  }
+  .wall p {
+    font: clamp(18px, 1.8vw, 34px)/1.4 var(--serif);
+    margin-top: 1em;
+  }
+  .hang {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 6vw 1.5vw;
+    align-items: center;
+  }
+  .hang figure:nth-child(3n + 1) {
+    grid-column: 1/7;
+  }
+  .hang figure:nth-child(3n + 2) {
+    grid-column: 9/13;
+  }
+  .hang figure:nth-child(3n) {
+    grid-column: 4/10;
+  }
+  .hang :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    margin-top: 12px;
+  }
+  .following {
+    margin-top: 10svh;
+    padding: 7svh 5vw;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .following strong {
+    font-size: 5vw;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  @media (max-width: 740px) {
+    header {
+      height: 63px;
+    }
+    .sign {
+      font-size: 16px;
+    }
+    nav {
+      font-size: 13px;
+    }
+    sup,
+    .subtitle,
+    .genre {
+      display: none;
+    }
+    .programme h1 span {
+      font-size: 12px;
+    }
+    .row {
+      grid-template-columns: 32px 52px 1fr 23px;
+      gap: 4px 8px;
+      padding: 10px 0;
+    }
+    .row h2 {
+      font-size: 18px;
+      align-self: end;
+    }
+    .row .number,
+    .ticket,
+    .arrow {
+      grid-row: 1/3;
+    }
+    .ticket {
+      width: 50px;
+      height: 68px;
+    }
+    .arrow {
+      grid-column: 4;
+      justify-self: start;
+    }
+    .row .arrow {
+      font-size: 18px;
+    }
+    time {
+      grid-column: 3;
+      align-self: start;
+    }
+    .about,
+    .wall {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: 32px;
+    }
+    .swatches {
+      grid-template-columns: repeat(4, 1fr);
+      width: 100%;
+    }
+    .swatches a {
+      height: 12svh;
+      font-size: 15px;
+    }
+    h1,
+    .wall h1 {
+      font-size: 11vw;
+    }
+    .wall {
+      padding: 5svh 0;
+    }
+    .wall .number {
+      font-size: 18px;
+    }
+    .hang {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+    .hang figure:nth-child(3n + 2) {
+      width: 72%;
+      align-self: flex-end;
+    }
+    .following strong {
+      font-size: 9vw;
+    }
+  }
+  @media (min-width: 741px) {
+    .collection {
+      display: grid;
+      grid-template-columns: 36% 64%;
+      align-items: start;
+    }
+    .wall {
+      position: sticky;
+      top: 6vh;
+      display: flex;
+      flex-direction: column;
+      gap: 3vh;
+      margin-right: 2vw;
+    }
+    .wall h1 {
+      font-size: clamp(34px, 4.4vw, 94px);
+      line-height: 1.07;
+    }
+    .wall p {
+      font-size: clamp(18px, 1.5vw, 32px);
+    }
+    .hang {
+      margin: 8svh 5vw 0 0;
+      gap: 6vh 1.2vw;
+    }
+    .hang figure:nth-child(3n + 1) {
+      grid-column: 1/13;
+    }
+    .hang figure:nth-child(3n + 2) {
+      grid-column: 1/7;
+    }
+    .hang figure:nth-child(3n) {
+      grid-column: 7/13;
+    }
+    .hang figure:nth-child(3n + 1) :global(img) {
+      width: 100%;
+      height: 70svh;
+      object-fit: contain;
+    }
+    .hang figcaption {
+      text-align: center;
+    }
+    .following {
+      grid-column: 1/-1;
+    }
+  }
+</style>

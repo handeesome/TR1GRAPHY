@@ -1,5 +1,19 @@
 # 实验目录
 
+## Vol. 02
+
+完整主题见 [设计目录](THEME_CATALOGUE.md)。/elements/ 收录十二种类别，包括可独立体验的旧研究和在主题内打开的局部。以下新实验由 /interactions/ 进入，均支持方向键、前后页、直接选色和进入作品。可在路径后追加 #P08 等编号。
+
+| 版本 | 路径 | 评审目的 |
+| --- | --- | --- |
+| PCS-01 Exhibition Index | /interactions/project-colors/1/ | 通过展签、图形和色票建立辨识度，同步嵌入 T02 |
+| PCS-02 Publication Covers | /interactions/project-colors/2/ | 八个书封在相同开本中的标题和主图安排 |
+| PCS-03 Full-Screen Transition | /interactions/project-colors/3/ | 三图、标题和背景协同入场，可重播，减少动态时显示静态终态 |
+
+## Vol. 01 历史清单
+
+原入口 /studies/。下表为第一版阶段状态，04 已由新版 PCS 系列接替。旧 T01 只表示字体样张。
+
 所有可用版本均为本机评审稿。下表最后一栏是下一次评审可验证的问题。
 
 | 分类与编号 | 路径或状态 | 设计意图 | 局限与后续 |

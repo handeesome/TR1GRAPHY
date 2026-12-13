@@ -1,0 +1,52 @@
+---
+import Studio from "../layouts/Studio.astro";
+import Save from "../components/Save.astro";
+import { collection } from "../data/studio";
+---
+
+<Studio
+  title="My Direction"
+  section="/direction/"
+  subtitle="Shortlists and notes stay in this browser on this site. Export a copy before clearing browser data or moving devices."
+>
+  <button id="export" slot="actions" class="action solid">
+    Export JSON ↓
+  </button>
+  <div class="rule" data-empty>
+    <h2>Your shortlist is empty.</h2>
+    <p>
+      Bookmark a study or write a note with the pencil. Remove both to clear an
+      entry.
+    </p>
+    <a class="go" href="/">
+      Browse themes →
+    </a>
+  </div>
+  {[...new Set(collection.map((c) => c.group))].map((g) => (
+    <section hidden data-group>
+      <h2>{g}</h2>
+      {collection
+        .filter((c) => c.group === g)
+        .map((c) => (
+          <div class="rule" hidden data-choice={c.id}>
+            <div class="line">
+              <a class="under" href={c.href}>
+                {c.name} ↗
+              </a>
+              <Save id={c.id} />
+            </div>
+            <p></p>
+          </div>
+        ))}
+    </section>
+  ))}
+</Studio>
+<style>
+  section h2 {
+    margin: 40px 0 18px;
+  }
+  .rule p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>

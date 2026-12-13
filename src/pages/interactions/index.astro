@@ -1,0 +1,30 @@
+---
+import Studio from "../../layouts/Studio.astro";
+import Frame from "../../components/Frame.astro";
+import Save from "../../components/Save.astro";
+import { interactions } from "../../data/studio";
+---
+
+<Studio section="/interactions/" title="Interaction Lab">
+  <a slot="actions" class="under" href="/themes/t06/">
+    Explore the stack ↗
+  </a>
+  <div class="grid">
+    {interactions.map((p) => (
+      <article>
+        <a class="thumb" href={p.href} aria-label={p.name}>
+          <Frame href={p.href} />
+        </a>
+        <div class="line">
+          <h2>{p.name}</h2>
+          <Save id={p.id} />
+        </div>
+        <span class="mono accent">{p.id.replace("legacy-", "")}</span>
+        <p>{p.note}</p>
+        <a class="go" href={p.href}>
+          Run study ↗
+        </a>
+      </article>
+    ))}
+  </div>
+</Studio>

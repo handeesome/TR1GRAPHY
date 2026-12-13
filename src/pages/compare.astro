@@ -1,0 +1,105 @@
+---
+import Studio from "../layouts/Studio.astro";
+import Frame from "../components/Frame.astro";
+import Save from "../components/Save.astro";
+import { themes } from "../data/studio";
+import { series } from "../data/series";
+---
+
+<Studio title="Compare themes">
+  <a class="under" slot="actions" href="/">
+    ← Showroom
+  </a>
+  <div class="tools">
+    <select id="project" aria-label="Compare page">
+      <option value="">Homepages</option>
+      <option value="index">Project indexes</option>
+      {series.map((s) => (
+        <option value={s.id}>
+          {s.id} · {s.title}
+        </option>
+      ))}
+      <option value="about">About pages</option>
+    </select>
+    <select id="device" aria-label="Device">
+      <option value="desktop">Desktop · 1280</option>
+      <option value="mobile">Mobile · 390</option>
+    </select>
+  </div>
+  <div class="grid">
+    {[0, 1].map((i) => (
+      <article>
+        <div class="line">
+          <select aria-label={i ? "Right theme" : "Left theme"}>
+            {themes.map((t, j) => (
+              <option value={t.id} selected={i === j}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          {themes.map((t, j) => (
+            <span data-t={t.id} hidden={i !== j}>
+              <Save id={t.id} />
+            </span>
+          ))}
+        </div>
+        <Frame interactive href={themes[i].href} />
+        <a href={themes[i].href} class="go">
+          Open full page ↗
+        </a>
+      </article>
+    ))}
+  </div>
+</Studio>
+<style>
+  article .line {
+    margin-bottom: 18px;
+  }
+  article select {
+    min-width: 0;
+  }
+</style>
+<script>
+  import { url } from "../data/series";
+  const project = document.querySelector<HTMLSelectElement>("#project")!,
+    device = document.querySelector<HTMLSelectElement>("#device")!;
+  const query = new URLSearchParams(location.search);
+  const rows = [...document.querySelectorAll("article")];
+  for (const row of rows) {
+    const browser = row.querySelector("iframe")!;
+    browser.addEventListener("load", () => {
+      const active = browser.contentWindow?.location;
+      if (active?.pathname.startsWith("/themes/"))
+        row.querySelector("a")!.href = active.href;
+    });
+  }
+  const fields = [
+    project,
+    device,
+    ...rows.map((r) => r.querySelector("select")!),
+  ];
+  const keys = ["view", "device", "left", "right"];
+  fields.forEach((sel, i) => {
+    const initial = query.get(keys[i]);
+    if (initial && Array.from(sel.options).some((o) => o.value === initial))
+      sel.value = initial;
+    sel.onchange = refresh;
+  });
+  function refresh() {
+    fields.forEach((s, i) => query.set(keys[i], s.value));
+    history.replaceState(null, "", "?" + query);
+    rows.forEach((row) => {
+      const id = row.querySelector("select")!.value,
+        address = url(id, project.value || "home");
+      row
+        .querySelectorAll<HTMLElement>("[data-t]")
+        .forEach((s) => (s.hidden = s.dataset.t !== id));
+      row.querySelector("iframe")!.src = address;
+      row.querySelector("a")!.href = address;
+      row
+        .querySelector(".mini-site")!
+        .classList.toggle("mobile", device.value === "mobile");
+    });
+  }
+  refresh();
+</script>

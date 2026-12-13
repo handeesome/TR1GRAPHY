@@ -1,0 +1,66 @@
+---
+import Page from "./Page.astro";
+import "../styles/studio.css";
+const { title, section = "/", subtitle } = Astro.props;
+const nav = [
+  ["/", "Showroom"],
+  ["/research/", "References"],
+  ["/elements/", "Elements"],
+  ["/interactions/", "Interactions"],
+  ["/photography/", "Photography"],
+  ["/direction/", "My Direction"],
+];
+---
+
+<Page title={title}>
+  <div class="studio">
+    <header class="top">
+      <a href="/" class="brand">
+        <img src="/mark.svg?v=zhe" width="32" height="32" alt="褶" />
+        TR1GRAPHY
+      </a>
+      <span class="mono labtag">Design Lab</span>
+      <button
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="destinations"
+      >
+        Menu +
+      </button>
+      <nav id="destinations">
+        {nav.map(([path, text]) => (
+          <a href={path} aria-current={section === path ? "page" : undefined}>
+            {text}
+            {path === "/direction/" && <sup data-count></sup>}
+          </a>
+        ))}
+      </nav>
+    </header>
+    <main>
+      <div class="headline">
+        <div>
+          <h1>
+            <slot name="title">{title}</slot>
+          </h1>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
+        <div class="actions">
+          <slot name="actions" />
+        </div>
+      </div>
+      <slot />
+    </main>
+    <footer>
+      <span class="mono">TR1GRAPHY · Design Lab / 02</span>
+      <a href="/studies/">Vol. 01 · Original studies ↗</a>
+    </footer>
+  </div>
+</Page>
+<script>
+  const menu = document.querySelector<HTMLButtonElement>("#menu-toggle")!;
+  menu.onclick = () => {
+    const open = menu.getAttribute("aria-expanded") !== "true";
+    menu.setAttribute("aria-expanded", String(open));
+    menu.textContent = open ? "Close ×" : "Menu +";
+  };
+</script>

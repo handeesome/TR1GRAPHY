@@ -1,0 +1,171 @@
+---
+const { id } = Astro.props;
+---
+
+<span class="save" data-save={id}>
+  <button
+    type="button"
+    data-star
+    aria-label={"Shortlist " + id}
+    title="Shortlist"
+    aria-pressed="false"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      width="19"
+      height="19"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+    >
+      <path d="M5 3h14v18l-7-5-7 5z" />
+    </svg>
+  </button>
+  <button
+    type="button"
+    data-edit
+    aria-label={"Write note for " + id}
+    title="Write note"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      width="19"
+      height="19"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+    >
+      <path d="m4 15 12-12 5 5L9 20l-6 1zM13 6l5 5M4 15l5 5" />
+    </svg>
+  </button>
+</span>
+<style>
+  .save {
+    display: inline-flex;
+    align-items: center;
+  }
+  button {
+    width: 36px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+  }
+  button:hover,
+  button.active,
+  button[aria-pressed="true"] {
+    color: var(--red);
+  }
+  button[aria-pressed="true"] svg {
+    fill: currentColor;
+  }
+</style>
+<script>
+  import { collection } from "../data/studio";
+  type Choices = Record<string, { saved: boolean; note: string }>;
+  const key = "tr1graphy.direction.v1";
+  const modal = document.createElement("dialog");
+  modal.innerHTML =
+    '<form method="dialog"><button aria-label="Close">✕</button></form><h2></h2><label>Personal note<textarea rows="6" maxlength="1500" style="display:block;width:100%;resize:vertical;margin:12px auto;font:inherit;padding:10px"></textarea></label><form method="dialog"><input type="submit" value="Save note" style="background:#222;color:white;border:none;cursor:pointer;font:inherit;padding:10px 18px"></form><p>Saved in this browser only.</p>';
+  modal.setAttribute("aria-label", "Write a note");
+  document.body.append(modal);
+  const area = modal.querySelector("textarea")!;
+  let id = "",
+    choices: Choices = {};
+  function restore() {
+    try {
+      choices = JSON.parse(localStorage.getItem(key) || "{}") || {};
+    } catch {}
+    render();
+  }
+  function render() {
+    document.querySelectorAll<HTMLElement>("[data-save]").forEach((box) => {
+      const item = choices[box.dataset.save!];
+      box
+        .querySelector("[data-star]")!
+        .setAttribute("aria-pressed", String(!!item?.saved));
+      box
+        .querySelector("[data-edit]")!
+        .classList.toggle("active", !!item?.note);
+    });
+    document.querySelectorAll<HTMLElement>("[data-choice]").forEach((row) => {
+      const item = choices[row.dataset.choice!];
+      row.hidden = !item?.saved && !item?.note;
+      row.querySelector("p")!.textContent = item?.note || "";
+    });
+    document
+      .querySelectorAll<HTMLElement>("[data-group]")
+      .forEach(
+        (group) =>
+          (group.hidden = !group.querySelector("[data-choice]:not([hidden])")),
+      );
+    const count = collection.filter(
+      (c) => choices[c.id]?.saved || choices[c.id]?.note,
+    ).length;
+    document
+      .querySelectorAll(".studio .top [data-count]")
+      .forEach((el) => (el.textContent = count ? String(count) : ""));
+    const empty = document.querySelector<HTMLElement>("[data-empty]");
+    if (empty) empty.hidden = !!count;
+  }
+  function write(patch: Partial<Choices[string]>) {
+    const next = { ...(choices[id] ?? { saved: false, note: "" }), ...patch };
+    if (next.saved || next.note) choices[id] = next;
+    else delete choices[id];
+    try {
+      localStorage.setItem(key, JSON.stringify(choices));
+    } catch {
+      alert("Storage unavailable. Export My Direction before leaving.");
+    }
+    render();
+  }
+  document.addEventListener("click", (e) => {
+    const target = e.target as Element;
+    const box = target.closest<HTMLElement>("[data-save]");
+    if (!box) return;
+    id = box.dataset.save!;
+    if (target.closest("[data-star]")) write({ saved: !choices[id]?.saved });
+    if (target.closest("[data-edit]")) {
+      area.value = choices[id]?.note || "";
+      modal.querySelector("h2")!.textContent =
+        collection.find((c) => c.id === id)?.name || id;
+      modal.showModal();
+      area.focus();
+    }
+  });
+  modal.querySelectorAll("form")[1].onsubmit = () =>
+    write({ note: area.value.trim() });
+  document.querySelector("#export")?.addEventListener("click", () => {
+    const entries = collection
+      .filter((c) => choices[c.id]?.saved || choices[c.id]?.note)
+      .map(({ group, name, id, href }) => ({
+        group,
+        id,
+        name,
+        href,
+        ...choices[id],
+      }));
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob(
+        [
+          JSON.stringify(
+            {
+              title: "TR1GRAPHY · working preferences",
+              exportedAt: new Date().toISOString(),
+              entries,
+            },
+            null,
+            2,
+          ),
+        ],
+        { type: "application/json" },
+      ),
+    );
+    link.download = "tr1graphy-direction.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+  });
+  window.addEventListener("pageshow", restore);
+  window.addEventListener("storage", restore);
+  restore();
+</script>

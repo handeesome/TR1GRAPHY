@@ -1,0 +1,577 @@
+---
+import { series, url, type ThemeProps } from "../data/series";
+import Photo from "../components/Photo.astro";
+const { view, project } = Astro.props as ThemeProps;
+const link = (page: string) => url("t06", page);
+const num = (n: number) => String(n).padStart(2, "0");
+const first = 2;
+const next =
+  series[(series.findIndex((p) => p.id === project?.id) + 1) % series.length];
+---
+
+<div class="theatre">
+  <header>
+    <a class="brand06" href={link("home")}>
+      <i></i> TR1GRAPHY
+    </a>
+    <nav aria-label="Exhibition">
+      <a
+        href={link("home")}
+        aria-current={view === "home" ? "page" : undefined}
+      >
+        Stack
+      </a>
+      <a
+        href={link("index")}
+        aria-current={view === "index" ? "page" : undefined}
+      >
+        Index
+      </a>
+      <a
+        href={link("about")}
+        aria-current={view === "about" ? "page" : undefined}
+      >
+        Info
+      </a>
+    </nav>
+  </header>
+  {view === "home" ? (
+    <section class="deck">
+      <div class="fan">
+        {series.map((p, i) => (
+          <a
+            href={link(p.id)}
+            aria-label={"Open " + p.title}
+            tabindex={i === first ? 0 : -1}
+            data-offset={((i - first + 12) % 8) - 4}
+            data-name={p.title}
+          >
+            <Photo
+              photo={i === first ? p.photos[4] : p.cover}
+              sizes="(max-width:700px) 55vw, 29vw"
+              eager
+            />
+          </a>
+        ))}
+      </div>
+      <div class="controls">
+        <button aria-label="Previous project" data-step="-1">
+          ←
+        </button>
+        <span class="readout">
+          <b>{num(first + 1)}</b> / {num(series.length)}
+        </span>
+        <button aria-label="Next project" data-step="1">
+          →
+        </button>
+      </div>
+      <h1 aria-live="polite">
+        <a href={link(series[first].id)}>{series[first].title}</a>
+      </h1>
+      <a class="enter" href={link(series[first].id)}>
+        Enter series ↗
+      </a>
+    </section>
+  ) : view === "index" ? (
+    <section class="contact">
+      <h1>
+        Index <sup>{num(series.length)}</sup>
+      </h1>
+      <div class="grid06">
+        {series.map((p, i) => (
+          <a href={link(p.id)}>
+            <div class="strips">
+              {p.photos.slice(0, 3).map((photo) => (
+                <Photo photo={photo} sizes="12vw" />
+              ))}
+            </div>
+            <div class="line">
+              <span>{num(i + 1)}</span>
+              {p.title}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  ) : view === "about" ? (
+    <section class="info">
+      <h1>
+        In the
+        <br />
+        interval.
+      </h1>
+      <div>
+        <p>
+          TR1GRAPHY is a photographic practice tracing the spaces between sound
+          and silence, people and objects.
+        </p>
+        <p>
+          Choose a stack to enter the exhibition. Use the arrow keys or swipe
+          through a sequence. Select an image for a closer look.
+        </p>
+        <a href={link("index")}>Project index ↗</a>
+      </div>
+    </section>
+  ) : (
+    <section class="sequence06">
+      <div class="line">
+        <h1>{project.title}</h1>
+        <time datetime={project.date}>{project.date}</time>
+      </div>
+      <div class="reel" tabindex="0" aria-label="Photographs">
+        {project.photos.map((photo, i) => (
+          <figure>
+            <Photo
+              photo={photo}
+              sizes="(max-width:700px) 78vw, 60vw"
+              eager={i < 2}
+            />
+          </figure>
+        ))}
+      </div>
+      <div class="controls">
+        <button data-step="-1" aria-label="Previous photograph">
+          ←
+        </button>
+        <span class="readout" aria-live="polite">
+          <b>01</b> / {num(project.photos.length)}
+        </span>
+        <button data-step="1" aria-label="Next photograph">
+          →
+        </button>
+      </div>
+      <a class="enter" href={link(next.id)}>
+        Next series ↗
+      </a>
+    </section>
+  )}
+</div>
+<script>
+  const theatre = document.querySelector<HTMLElement>(".theatre")!;
+  const fan = theatre.querySelector<HTMLElement>(".fan");
+  const reel = theatre.querySelector<HTMLElement>(".reel");
+  const cards = Array.from(
+    theatre.querySelectorAll<HTMLAnchorElement>(".fan a"),
+  );
+  const plates = Array.from(theatre.querySelectorAll("figure"));
+  const counter = theatre.querySelector("b");
+  let active = fan ? cards.findIndex((c) => c.dataset.offset === "0") : 0;
+  const count = (idx: number) => {
+    if (counter) counter.textContent = String(idx + 1).padStart(2, "0");
+  };
+  function show(idx: number) {
+    const length = cards.length || plates.length;
+    active = (idx + length) % length;
+    count(active);
+    if (fan) {
+      const refocus = fan.contains(document.activeElement);
+      cards.forEach((card, i) => {
+        card.dataset.offset = String(
+          ((i - active + length * 1.5) % length) - length / 2,
+        );
+        card.tabIndex = i === active ? 0 : -1;
+      });
+      const selected = cards[active];
+      const title = theatre.querySelector<HTMLAnchorElement>("h1 a")!;
+      title.textContent = selected.dataset.name!;
+      title.href = theatre.querySelector<HTMLAnchorElement>(".enter")!.href =
+        selected.href;
+      if (refocus) selected.focus({ preventScroll: true });
+    }
+    if (reel) {
+      reel.scrollTo({
+        left:
+          plates[active].offsetLeft +
+          (plates[active].offsetWidth - reel.clientWidth) / 2,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    }
+  }
+  if (fan || reel) {
+    theatre
+      .querySelectorAll<HTMLButtonElement>("[data-step]")
+      .forEach(
+        (b) => (b.onclick = () => show(active + Number(b.dataset.step))),
+      );
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        show(active + (e.key === "ArrowRight" ? 1 : -1));
+      }
+    });
+  }
+  if (fan) {
+    let start: number | undefined,
+      moved = false;
+    fan.ondragstart = (e) => e.preventDefault();
+    fan.onpointerdown = (e) => {
+      start = e.clientX;
+      moved = false;
+    };
+    fan.onpointercancel = () => {
+      start = undefined;
+    };
+    window.addEventListener("pointerup", (e) => {
+      if (start === undefined) return;
+      const delta = e.clientX - start;
+      start = undefined;
+      if (Math.abs(delta) > 35) {
+        moved = true;
+        show(active + (delta < 0 ? 1 : -1));
+      }
+    });
+    cards.forEach(
+      (card, i) =>
+        (card.onclick = (e) => {
+          if (moved && e.detail) {
+            e.preventDefault();
+            moved = false;
+            return;
+          }
+          if (i !== active) {
+            e.preventDefault();
+            show(i);
+          }
+        }),
+    );
+  }
+  if (reel) {
+    const update = () => {
+      const center = reel.scrollLeft + reel.clientWidth / 2;
+      const distance = (p: HTMLElement) =>
+        Math.abs(p.offsetLeft + p.offsetWidth / 2 - center);
+      active = plates.findIndex((p) => distance(p) <= p.offsetWidth / 2 + 12);
+      if (active < 0) active = 0;
+      count(active);
+    };
+    reel.addEventListener("scrollend", update);
+    window.addEventListener("resize", () => show(active));
+  }
+</script>
+<style>
+  .theatre {
+    --acid: #daff54;
+    color: #f2f3ed;
+    background: #101110;
+    min-height: 100svh;
+    font: 13px/1.3 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    overflow: clip;
+  }
+  header,
+  .brand06,
+  nav,
+  .controls,
+  .line {
+    display: flex;
+    align-items: center;
+  }
+  header,
+  .line {
+    justify-content: space-between;
+  }
+  header {
+    padding: 0 4vw;
+    height: clamp(70px, 10svh, 120px);
+  }
+  .brand06 {
+    gap: 10px;
+    font: 760 21px/1 var(--sans);
+    letter-spacing: -0.06em;
+  }
+  .brand06 i {
+    width: 0.55em;
+    height: 1em;
+    background: var(--acid);
+    transform: skew(-22deg);
+  }
+  nav {
+    gap: 3vw;
+  }
+  nav a {
+    padding: 12px 0;
+  }
+  nav a:hover,
+  nav [aria-current],
+  .enter,
+  .line span,
+  .readout b,
+  sup,
+  .info a {
+    color: var(--acid);
+  }
+  nav [aria-current]::before {
+    content: "• ";
+  }
+  h1 {
+    font: 650 clamp(54px, 8vw, 144px)/0.98 var(--sans);
+    letter-spacing: -0.073em;
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+  .deck,
+  .sequence06 {
+    text-align: center;
+    padding: 0 4vw 64px;
+  }
+  .fan {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 53svh;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    animation: appear 0.55s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.35;
+      transform: translateY(3svh);
+    }
+  }
+  .fan a {
+    position: absolute;
+    width: min(31vw, 35svh);
+    display: grid;
+    align-items: center;
+    transition:
+      transform 0.58s cubic-bezier(0.24, 0.84, 0.25, 1),
+      filter 0.45s,
+      opacity 0.25s;
+    transform: translateX(var(--x)) rotate(var(--angle)) scale(var(--zoom));
+    filter: brightness(0.48);
+  }
+  .fan :global(img) {
+    width: 100%;
+    pointer-events: none;
+  }
+  [data-offset="0"] {
+    --x: 0%;
+    --angle: 0deg;
+    --zoom: 1;
+    z-index: 4;
+  }
+  [data-offset="-1"] {
+    --x: -60%;
+    --angle: -10deg;
+    --zoom: 0.84;
+    z-index: 3;
+  }
+  [data-offset="1"] {
+    --x: 60%;
+    --angle: 10deg;
+    --zoom: 0.84;
+    z-index: 3;
+  }
+  [data-offset="-2"] {
+    --x: -107%;
+    --angle: -18deg;
+    --zoom: 0.7;
+    z-index: 2;
+  }
+  [data-offset="2"] {
+    --x: 107%;
+    --angle: 18deg;
+    --zoom: 0.7;
+    z-index: 2;
+  }
+  [data-offset="-3"] {
+    --x: -144%;
+    --angle: -24deg;
+    --zoom: 0.5;
+  }
+  [data-offset="3"] {
+    --x: 144%;
+    --angle: 24deg;
+    --zoom: 0.5;
+  }
+  [data-offset="-4"] {
+    --x: 0%;
+    --angle: 0deg;
+    --zoom: 0.3;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .fan a[data-offset="0"],
+  .fan a:hover {
+    filter: brightness(1);
+  }
+  .controls {
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 1svh 0;
+  }
+  .controls button {
+    font: 28px/1 var(--sans);
+    width: 48px;
+    height: 44px;
+  }
+  .controls button:hover {
+    color: var(--acid);
+  }
+  .readout {
+    white-space: pre;
+  }
+  .deck h1 {
+    font-size: clamp(43px, min(6.4vw, 10svh), 118px);
+    text-wrap: balance;
+  }
+  .enter {
+    display: inline-block;
+    padding: 18px 4px;
+  }
+  .enter:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .contact {
+    padding: 5svh 4vw 100px;
+  }
+  sup {
+    font: 15px var(--mono);
+    vertical-align: top;
+    letter-spacing: 0;
+  }
+  .grid06 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6vw 3vw;
+    margin-top: 7svh;
+  }
+  .grid06 a {
+    border-top: 1px solid #52534c;
+    padding-top: 1rem;
+  }
+  .strips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    align-items: center;
+  }
+  .strips :global(img) {
+    transition: transform 0.35s;
+  }
+  .grid06 a:is(:hover, :focus-visible) :global(img:nth-child(2)) {
+    transform: translateY(-10px);
+  }
+  .grid06 .line {
+    justify-content: start;
+    gap: 1rem;
+    margin-top: 1rem;
+    text-transform: none;
+  }
+  .info {
+    padding: 10svh 7vw;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9vw;
+    align-items: end;
+  }
+  .info h1 {
+    font-size: 10vw;
+    color: var(--acid);
+  }
+  .info p {
+    font: 400 clamp(20px, 2vw, 36px)/1.3 var(--sans);
+    letter-spacing: -0.025em;
+    max-width: 30ch;
+    margin-bottom: 2rem;
+    text-transform: none;
+  }
+  .sequence06 .line {
+    margin: 2svh 0 3svh;
+    text-align: left;
+    gap: 1em;
+  }
+  .sequence06 h1 {
+    font-size: clamp(28px, 3.4vw, 62px);
+    letter-spacing: -0.045em;
+  }
+  .reel {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    margin-inline: -4vw;
+    padding-inline: 17.5vw;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .reel figure {
+    flex: 0 0 65vw;
+    height: 58svh;
+    display: grid;
+    place-items: center;
+    scroll-snap-align: center;
+  }
+  .reel :global(img) {
+    max-width: 100%;
+    max-height: 58svh;
+    width: auto;
+    object-fit: contain;
+  }
+  @media (max-width: 950px) {
+    .grid06 {
+      grid-template-columns: 1fr 1fr;
+    }
+    .fan a {
+      width: min(42vw, 34svh);
+    }
+  }
+  @media (max-width: 700px) {
+    header {
+      padding: 0 5vw;
+    }
+    .brand06 {
+      font-size: 17px;
+      gap: 6px;
+    }
+    nav {
+      font-size: 11px;
+      gap: 3.5vw;
+    }
+    .fan {
+      height: 48svh;
+    }
+    .fan a {
+      width: min(57vw, 32svh);
+    }
+    .deck h1 {
+      font-size: 11vw;
+    }
+    .grid06,
+    .info {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+    .info h1 {
+      font-size: 18vw;
+    }
+    .sequence06 .line {
+      flex-direction: column;
+      align-items: start;
+      gap: 10px;
+    }
+    .reel {
+      padding-inline: 11vw;
+    }
+    .reel figure {
+      flex-basis: 78vw;
+      height: 51svh;
+    }
+    .reel :global(img) {
+      max-height: 51svh;
+    }
+  }
+</style>

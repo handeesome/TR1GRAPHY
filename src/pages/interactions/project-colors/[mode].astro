@@ -1,0 +1,79 @@
+---
+import Page from "../../../layouts/Page.astro";
+import { pcs } from "../../../data/studio";
+import Colors from "../../../themes/Colors.astro";
+import Save from "../../../components/Save.astro";
+export function getStaticPaths() {
+  return pcs.map((p, i) => ({
+    params: { mode: String(i + 1) },
+    props: { p, i },
+  }));
+}
+const { p, i } = Astro.props;
+---
+
+<Page title={p.name}>
+  <header class="pcs-bar">
+    <a href="/interactions/">← Lab</a>
+    <strong>{p.name}</strong>
+    <nav>
+      {pcs.map((v) => (
+        <a
+          title={v.name}
+          href={v.href}
+          aria-current={v.id === p.id ? "page" : undefined}
+        >
+          {v.id}
+        </a>
+      ))}
+    </nav>
+    <Save id={p.id} />
+  </header>
+  <Colors mode={i + 1} />
+</Page>
+<script>
+  document.querySelector(".pcs-bar nav")!.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest("a");
+    const selected = document.querySelector<HTMLElement>(
+      "[data-room]:not([hidden])",
+    );
+    if (link && selected) link.hash = selected.dataset.room!;
+  });
+</script>
+<style>
+  .pcs-bar,
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5vw;
+  }
+  .pcs-bar {
+    justify-content: space-between;
+    font: 14px var(--sans);
+    padding: 0 3vw;
+    height: 56px;
+  }
+  nav a {
+    padding: 10px 6px;
+    font: 12px var(--mono);
+  }
+  [aria-current] {
+    background: #222;
+    color: white;
+  }
+  @media (max-width: 720px) {
+    strong {
+      display: none;
+    }
+    nav a {
+      font-size: 11px;
+      padding: 10px 4px;
+    }
+    nav {
+      gap: 1px;
+    }
+    .pcs-bar {
+      font-size: 12px;
+    }
+  }
+</style>

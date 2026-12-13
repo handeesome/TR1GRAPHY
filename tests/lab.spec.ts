@@ -24,15 +24,17 @@ for (const [width, height] of sizes) {
         fullPage: true,
       });
     for (const name of pages) {
-      await page.goto(name === "index" ? "/" : "/lab/" + name + "/");
+      await page.goto(name === "index" ? "/studies/" : "/lab/" + name + "/");
       // Let Vite finish any first-visit dependency refresh before collecting frames.
       if (name === "index") await page.waitForLoadState("networkidle");
       await page.evaluate(async () => {
         await document.fonts.ready;
         await Promise.all([...document.images].map((im) => im.decode()));
         await Promise.all(
-          document.getAnimations().filter(a => a instanceof CSSAnimation)
-            .map(a => a.finished),
+          document
+            .getAnimations()
+            .filter((a) => a instanceof CSSAnimation)
+            .map((a) => a.finished),
         );
       });
       if (existsSync(".local/selection.json")) {
@@ -76,11 +78,13 @@ for (const [width, height] of sizes) {
       if (name !== "index") {
         await page.locator("#preview").click();
         await expect(page.locator(".toolbar")).toBeHidden();
-      if (name === "o01") {
-        expect(await page.evaluate(() =>
-          document.getAnimations().some(a => a.playState === "running")
-        )).toBe(true);
-      }
+        if (name === "o01") {
+          expect(
+            await page.evaluate(() =>
+              document.getAnimations().some((a) => a.playState === "running"),
+            ),
+          ).toBe(true);
+        }
         expect
           .soft(
             await page.evaluate(() => document.documentElement.scrollWidth),
@@ -95,7 +99,7 @@ for (const [width, height] of sizes) {
   });
 }
 test("Catalogue and controls", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/studies/");
   await page.getByLabel("List view").click();
   await expect(page.locator(".list .entry")).toHaveCount(3);
   await page.getByLabel("Grid view").click();
@@ -114,6 +118,7 @@ test("Catalogue and controls", async ({ page }) => {
   await expect(page.locator("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByLabel("Design Lab index").click();
+  await page.goto("/studies/");
   await page.locator(".entry").last().click();
   await page.getByLabel("Paper").selectOption("#fafafa");
   await expect(page.locator("article")).toHaveCSS(

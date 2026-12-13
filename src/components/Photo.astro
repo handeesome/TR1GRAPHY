@@ -1,0 +1,64 @@
+---
+import { existsSync } from "node:fs";
+import type { Photo } from "../data/collection";
+import approved from "../data/public-photos.json";
+interface Props {
+  photo: Photo;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+  decorative?: boolean;
+  loading?: "lazy" | "eager";
+  alt?: string;
+}
+const {
+  photo,
+  sizes = "(max-width:700px) 90vw, 36vw",
+  eager = false,
+  decorative = false,
+  loading,
+  alt,
+} = Astro.props;
+const local = import.meta.env.DEV && existsSync(".local/sources.json");
+const visible = local || Object.hasOwn(approved, photo.id);
+const base = "/prints/" + photo.id + "-";
+---
+
+<img
+  class={Astro.props.class}
+  data-frame={photo.id}
+  src={
+    local
+      ? base + "960.webp"
+      : visible
+        ? "/approved/" + photo.id + ".webp"
+        : "/plate.svg"
+  }
+  srcset={
+    local
+      ? [240, 480, 960, 1440]
+          .map((w) => base + w + ".webp " + w + "w")
+          .join(", ")
+      : undefined
+  }
+  sizes={local ? sizes : undefined}
+  loading={loading ?? (eager ? "eager" : "lazy")}
+  width={photo.width}
+  height={photo.height}
+  style={
+    !visible
+      ? "aspect-ratio:" +
+        photo.width +
+        "/" +
+        photo.height +
+        ";object-fit:contain;background:#bbb5a7"
+      : undefined
+  }
+  alt={
+    decorative
+      ? ""
+      : visible
+        ? (alt ?? photo.alt)
+        : photo.id + " · Preview pending approval"
+  }
+/>

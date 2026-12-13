@@ -1,0 +1,118 @@
+---
+import type { Series } from "../data/series";
+import Photo from "./Photo.astro";
+interface Props {
+  project: Series;
+}
+const { project } = Astro.props;
+---
+
+<dialog class="viewer" aria-label={project.title}>
+  <form method="dialog">
+    <button aria-label="Close viewer">✕</button>
+  </form>
+  <div class="prints">
+    {project.photos.map((ph) => (
+      <figure hidden>
+        <Photo photo={ph} sizes="95vw" />
+      </figure>
+    ))}
+  </div>
+  <div class="paging">
+    <button aria-label="Previous frame">←</button>
+    <span aria-live="polite"></span>
+    <button aria-label="Next frame">→</button>
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>(".viewer")!;
+  const figures = [...dialog.querySelectorAll("figure")];
+  let frame = 0;
+  function show(n: number) {
+    frame = (n + figures.length) % figures.length;
+    figures.forEach((f, i) => (f.hidden = frame !== i));
+    dialog.querySelector("span")!.textContent =
+      frame + 1 + " / " + figures.length;
+  }
+  document
+    .querySelectorAll<HTMLImageElement>("img[data-frame]")
+    .forEach((img) => {
+      if (img.closest("dialog,a,button")) return;
+      img.setAttribute("role", "button");
+      img.tabIndex = 0;
+      img.style.cursor = "zoom-in";
+      img.onclick = () => {
+        img.focus({ preventScroll: true });
+        show(Number(img.dataset.frame!.split("-")[1]) - 1);
+        dialog.showModal();
+      };
+      img.onkeydown = (e) => {
+        if (["Enter", " "].includes(e.key)) {
+          e.preventDefault();
+          img.click();
+        }
+      };
+    });
+  dialog
+    .querySelectorAll<HTMLButtonElement>(".paging button")
+    .forEach((b, i) => (b.onclick = () => show(frame + (i ? 1 : -1))));
+  dialog.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "ArrowLeft") show(frame - 1);
+    if (e.key === "ArrowRight") show(frame + 1);
+  });
+  let x = 0;
+  if (/^#frame-[1-9]$/.test(location.hash)) {
+    show(Number(location.hash.slice(-1)) - 1);
+    dialog.showModal();
+    dialog.addEventListener(
+      "close",
+      () => history.replaceState(null, "", location.pathname),
+      { once: true },
+    );
+  }
+  dialog.ontouchstart = (e) => (x = e.touches[0].clientX);
+  dialog.ontouchend = (e) => {
+    const dx = e.changedTouches[0].clientX - x;
+    if (Math.abs(dx) > 55) show(frame + (dx > 0 ? -1 : 1));
+  };
+</script>
+<style>
+  .viewer {
+    width: 100vw;
+    height: 100svh;
+    max-width: none;
+    max-height: none;
+    background: #111;
+    color: white;
+    padding: 5vh 5vw;
+    border: 0;
+  }
+  .viewer figure :global(img) {
+    width: 100%;
+    height: 81svh;
+    object-fit: contain !important;
+  }
+  .paging {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    align-items: center;
+    font: 13px var(--mono);
+    height: 12svh;
+  }
+  .viewer button {
+    position: static;
+    padding: 14px;
+    font-size: 22px;
+  }
+  .viewer form button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+  }
+  :global(html:has(.viewer[open])) {
+    overflow: hidden;
+  }
+</style>

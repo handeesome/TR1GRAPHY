@@ -1,0 +1,105 @@
+---
+import Studio from "../layouts/Studio.astro";
+import Save from "../components/Save.astro";
+import { references } from "../data/references";
+import { themes } from "../data/studio";
+---
+
+<Studio
+  section="/research/"
+  title="Reference Library"
+  subtitle="B · Independently recreated patterns　　 C · External reference only"
+>
+  <select slot="actions" aria-label="Filter references">
+    <option value="">All references ({references.length})</option>
+    {themes.map((t) => (
+      <option value={t.id}>{t.name}</option>
+    ))}
+  </select>
+  {references.map((r) => (
+    <article class="rule" id={r.id} data-theme={r.theme}>
+      <div>
+        <div class="mono accent">
+          {r.id} · {r.category}
+        </div>
+        <h2>{r.name}</h2>
+        <p>{r.creator}</p>
+      </div>
+      <div>
+        <span class="mono">
+          {r.type}　/　{r.theme}　·　{r.date}
+        </span>
+        <p lang="zh-Hans">
+          {r.observation} {r.lesson}
+        </p>
+        <small>
+          {r.rights}{" "}
+          {r.more && (
+            <a href={r.more} target="_blank" rel="noopener noreferrer">
+              Further reading ↗
+            </a>
+          )}
+        </small>
+      </div>
+      <div>
+        <Save id={r.id} />
+        <a href={r.href} target="_blank" rel="noopener noreferrer" class="go">
+          Visit original ↗
+        </a>
+        <a href={"/themes/" + r.theme + "/"}>
+          {r.type === "B" ? "Open study" : "Related theme"} →
+        </a>
+      </div>
+    </article>
+  ))}
+</Studio>
+<script>
+  const filter = document.querySelector<HTMLSelectElement>(".actions select")!;
+  filter.onchange = () =>
+    document
+      .querySelectorAll<HTMLElement>("article")
+      .forEach(
+        (a) => (a.hidden = !!filter.value && a.dataset.theme !== filter.value),
+      );
+</script>
+<style>
+  article {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 0.5fr;
+    gap: 3vw;
+  }
+  article:target {
+    background: #eeeae0;
+  }
+  article h2 {
+    margin-top: 12px;
+  }
+  article div:last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    font-size: 14px;
+    gap: 8px;
+  }
+  small {
+    display: block;
+    margin: 12px 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  small a {
+    text-decoration: underline;
+  }
+  @media (max-width: 760px) {
+    article {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    article div:last-child {
+      align-items: center;
+      flex-flow: row wrap;
+      gap: 12px;
+    }
+  }
+</style>

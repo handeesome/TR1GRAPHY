@@ -19,13 +19,20 @@ const localPhotos = {
       }
       next();
     });
-    if (!existsSync(selection)) return;
-    const files = JSON.parse(readFileSync(selection, "utf8"));
+    const read = (path) =>
+      existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+    const files = read(selection);
+    for (const [id, record] of Object.entries(read(".local/sources.json"))) {
+      record.ordered.forEach(({ name }, i) => {
+        files[id + "-" + (i + 1)] = name;
+      });
+    }
     const cache = new Map();
     server.middlewares.use(async (req, res, next) => {
-      const match = /^\/prints\/(\d{2})-(480|960|1440)\.webp$/.exec(
-        req.url || "",
-      );
+      const match =
+        /^\/prints\/(\d{2}|P0[1-8]-[1-9])-(240|480|960|1440)\.webp$/.exec(
+          req.url || "",
+        );
       if (!match) return next();
       const [, id, size] = match;
       const name = files[id];

@@ -1,0 +1,602 @@
+---
+import { series, url, type ThemeProps } from "../data/series";
+import Photo from "../components/Photo.astro";
+
+const { view, project } = Astro.props as ThemeProps;
+const link = (path: string) => url("t01", path);
+const featured = series[2];
+const position = series.findIndex((issue) => issue.id === project?.id);
+const following = series[(position + 1) % series.length];
+const number = (index: number) => String(index + 1).padStart(2, "0");
+---
+
+<div class="zine" class:list={[{ front: view === "home" }]}>
+  <nav aria-label="Publication">
+    <a href={link("home")} aria-current={view === "home" ? "page" : undefined}>
+      {view === "home" ? "Photo zine" : "TR1GRAPHY"}{" "}
+      <span lang="zh-Hant">攝影誌</span>
+    </a>
+    <a
+      href={link("index")}
+      aria-current={view === "index" ? "page" : undefined}
+    >
+      Issues (08)
+    </a>
+    <a
+      href={link("about")}
+      aria-current={view === "about" ? "page" : undefined}
+    >
+      Colophon
+    </a>
+  </nav>
+  {view === "home" ? (
+    <div class="poster">
+      <h1>TR1GRAPHY</h1>
+      <a
+        class="assemble"
+        href={link(featured.id)}
+        aria-label={"Read issue 03 — " + featured.title}
+      >
+        <div class="cut cut-a">
+          <Photo photo={featured.photos[0]} sizes="27vw" eager />
+        </div>
+        <div class="cut cut-b">
+          <Photo photo={featured.photos[3]} sizes="22vw" eager />
+        </div>
+        <div class="cut cut-c">
+          <Photo
+            photo={featured.cover}
+            sizes="(max-width: 660px) 67vw, 36vw"
+            eager
+          />
+        </div>
+        <span class="issue-no">03</span>
+        <div class="strip">{featured.title}</div>
+        <span class="read">Read issue ↗</span>
+      </a>
+      <div class="caption">
+        <span>Vol. 03 / 08</span>
+        <time>{featured.date.replaceAll("-", ".")}</time>
+        <span>B&amp;W · {featured.photos.length} plates</span>
+      </div>
+    </div>
+  ) : view === "index" ? (
+    <div class="contents">
+      <h1>
+        All issues <i>({number(series.length - 1)})</i>
+      </h1>
+      <div class="shelf">
+        {series.map((issue, i) => (
+          <a href={link(issue.id)}>
+            <div
+              class="jacket"
+              style={{ background: issue.color, color: issue.ink }}
+            >
+              <span>TR1GRAPHY</span>
+              <Photo
+                photo={issue.cover}
+                sizes="(max-width: 660px) 42vw, 24vw"
+              />
+              <b>{number(i)}</b>
+            </div>
+            <h2>{issue.title}</h2>
+            <time>{issue.date}</time>
+          </a>
+        ))}
+      </div>
+    </div>
+  ) : view === "about" ? (
+    <div class="credits">
+      <h1>Colophon</h1>
+      <figure>
+        <Photo
+          photo={series[0].photos[7]}
+          sizes="(max-width:660px) 65vw, 30vw"
+        />
+      </figure>
+      <div>
+        <p>
+          TR1GRAPHY is a photographic publication in eight parts. Each issue
+          stays with one scene, from the hands at a print fair to the last cable
+          on a stage.
+        </p>
+        <p lang="zh-Hant">
+          一期，一組影像。從書頁到舞台，記下人與物相遇的瞬間。
+        </p>
+        <a href={link("index")}>Browse all issues ↗</a>
+      </div>
+    </div>
+  ) : (
+    <article class:list={[{ wide: project.id === "P08" }]}>
+      <header style={{ background: project.color, color: project.ink }}>
+        <span>TR1GRAPHY / Issue {project.id.slice(1)}</span>
+        <h1>{project.title}</h1>
+        <time>{project.date}</time>
+      </header>
+      <div class="spreads">
+        {project.photos.map((photo, i) => (
+          <figure>
+            <Photo
+              photo={photo}
+              sizes="(max-width:660px) 90vw, 55vw"
+              eager={i === 0}
+            />
+            <figcaption>
+              {project.id.slice(1)} — {number(i)}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <footer>
+        <span>
+          End of issue {project.id.slice(1)} / {project.photos.length} plates
+        </span>
+        <p>{project.note}</p>
+        <a href={link(following.id)}>
+          Next issue ↗<br />
+          {following.title}
+        </a>
+      </footer>
+    </article>
+  )}
+</div>
+<style>
+  .zine {
+    --acid: #ddff21;
+    --black: #10100e;
+    color: var(--black);
+    background: #f1efe7;
+    min-height: 100svh;
+    font: 540 16px/1.2 var(--sans);
+    overflow: clip;
+    padding: 0 3vw 106px;
+  }
+  .front {
+    background: var(--acid);
+    padding-bottom: 0;
+  }
+  nav,
+  .caption,
+  header,
+  footer span,
+  time,
+  figcaption,
+  .credits a {
+    font: 13px/1.1 var(--mono);
+    text-transform: uppercase;
+  }
+  nav,
+  .caption {
+    display: flex;
+    align-items: center;
+    gap: 3vw;
+  }
+  nav {
+    height: 56px;
+    border-bottom: 2px solid;
+  }
+  nav a {
+    display: inline-flex;
+    gap: 1em;
+    align-items: center;
+    min-height: 44px;
+  }
+  nav a:first-child {
+    margin-right: auto;
+  }
+  nav a:hover,
+  nav a[aria-current],
+  .credits a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .poster {
+    height: calc(100svh - 56px);
+    min-height: 500px;
+    position: relative;
+    isolation: isolate;
+  }
+  .poster h1 {
+    font: 900 16.36vw/0.92 var(--sans);
+    letter-spacing: -0.075em;
+    transform: scaleY(1.17);
+    transform-origin: top;
+    margin-left: -0.035em;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .assemble {
+    position: absolute;
+    top: min(15vw, 25%);
+    bottom: 12%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(85vw, 144svh);
+    display: block;
+  }
+  .cut {
+    position: absolute;
+    transition: transform 0.44s cubic-bezier(0.16, 0.7, 0.22, 1);
+  }
+  .cut :global(img) {
+    width: 100%;
+  }
+  .cut-a {
+    width: 29%;
+    left: 9%;
+    top: 9%;
+    transform: rotate(-11deg);
+  }
+  .cut-b {
+    width: 24%;
+    right: 10%;
+    top: 6%;
+    transform: rotate(11deg);
+  }
+  .cut-c {
+    width: 38%;
+    left: 31%;
+    top: -5%;
+    transform: rotate(-2deg);
+    outline: 0.5vw solid #f1efe7;
+  }
+  .issue-no {
+    position: absolute;
+    bottom: -4%;
+    left: -5%;
+    font: italic 15vw/0.82 var(--serif);
+    letter-spacing: -0.105em;
+    color: var(--acid);
+    mix-blend-mode: difference;
+  }
+  .strip {
+    position: absolute;
+    top: 52%;
+    right: -4%;
+    background: #ff532c;
+    color: var(--black);
+    font: 830 6.8vw/1 var(--sans);
+    letter-spacing: -0.08em;
+    padding: 0.06em 0.19em 0.12em 0.12em;
+    transform: rotate(-8deg);
+  }
+  .read {
+    font: 620 clamp(16px, 1.55vw, 26px)/1 var(--sans);
+    letter-spacing: -0.04em;
+    padding: 0.65em 1em;
+    background: var(--black);
+    color: var(--acid);
+    position: absolute;
+    right: -4%;
+    bottom: -4%;
+  }
+  .caption {
+    background: var(--acid);
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-top: 2px solid;
+    height: 7%;
+    min-height: 42px;
+    padding-right: 110px;
+  }
+  .caption span:last-child {
+    margin-left: auto;
+  }
+  @media (hover: hover) {
+    .assemble:hover .cut-a {
+      transform: rotate(-15deg) translateX(-6%);
+    }
+    .assemble:hover .cut-b {
+      transform: rotate(15deg) translateX(5%);
+    }
+    .assemble:hover .cut-c {
+      transform: rotate(0);
+    }
+    .assemble:hover .read {
+      background: var(--black);
+      color: white;
+    }
+  }
+  .contents h1,
+  .credits h1 {
+    font: 840 13vw/1 var(--sans);
+    letter-spacing: -0.085em;
+    margin: 0.12em 0 0.32em -0.04em;
+  }
+  h1 i {
+    font: italic 0.65em var(--serif);
+  }
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5vw 1.5vw;
+  }
+  .shelf h2 {
+    font-size: 1.5vw;
+    letter-spacing: -0.045em;
+    margin: 14px 0 6px;
+  }
+  .jacket {
+    aspect-ratio: 3/4;
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+    transition: transform 0.35s ease;
+  }
+  .jacket span {
+    font: 850 15.9cqw/1 var(--sans);
+    letter-spacing: -0.085em;
+    position: absolute;
+    z-index: 1;
+    left: 4%;
+  }
+  .jacket b {
+    position: absolute;
+    bottom: 5%;
+    left: 4%;
+    padding: 0.08em;
+    font: 740 31cqw/0.9 var(--sans);
+    letter-spacing: -0.09em;
+    background: var(--acid);
+    color: var(--black);
+  }
+  .jacket :global(img) {
+    width: 76%;
+    margin: 23% auto 0;
+  }
+  .shelf a:nth-child(even) .jacket b {
+    right: 0;
+    left: auto;
+    bottom: 0;
+    background: #ff532c;
+  }
+  .shelf a:nth-child(3n) .jacket :global(img) {
+    transform: rotate(-8deg);
+    width: 86%;
+  }
+  .shelf a:nth-child(4n) .jacket b {
+    font: italic 38cqw/0.8 var(--serif);
+  }
+  .shelf a:last-child .jacket :global(img) {
+    width: 100%;
+    margin-top: 28%;
+  }
+  .shelf a:hover .jacket {
+    transform: rotate(-2deg) translateY(-4px);
+  }
+  .credits {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 0 6vw;
+    align-items: center;
+  }
+  .credits h1 {
+    grid-column: 1/-1;
+  }
+  .credits figure {
+    width: 78%;
+    justify-self: center;
+    transform: rotate(-5deg);
+  }
+  .credits p {
+    font: 550 3vw/1.13 var(--sans);
+    letter-spacing: -0.055em;
+    margin: 0 0 0.8em;
+  }
+  .credits p:lang(zh-Hant) {
+    font: 2.1vw/1.4 var(--zh);
+    letter-spacing: 0;
+  }
+  .credits a {
+    display: inline-block;
+    background: var(--acid);
+    padding: 16px;
+  }
+  header {
+    margin: 0 -3vw;
+    padding: 3vw;
+    display: grid;
+    gap: 1.5vw;
+  }
+  header h1 {
+    font: 810 9.2vw/1 var(--sans);
+    letter-spacing: -0.075em;
+    text-transform: none;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  header time {
+    justify-self: end;
+  }
+  .spreads {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 8vw 2vw;
+    margin: 6vw auto;
+    align-items: center;
+  }
+  .spreads figure:nth-child(1) {
+    grid-column: 2/7;
+  }
+  .spreads figure:nth-child(2) {
+    grid-column: 8/11;
+  }
+  .spreads figure:nth-child(3) {
+    grid-column: 4/11;
+  }
+  .spreads figure:nth-child(4) {
+    grid-column: 1/5;
+  }
+  .spreads figure:nth-child(5) {
+    grid-column: 5/9;
+  }
+  .spreads figure:nth-child(6) {
+    grid-column: 9/13;
+  }
+  .spreads figure:nth-child(7) {
+    grid-column: 2/5;
+  }
+  .spreads figure:nth-child(8) {
+    grid-column: 6/12;
+  }
+  .spreads figure:nth-child(9) {
+    grid-column: 4/10;
+  }
+  .wide .spreads figure:nth-child(3),
+  .wide .spreads figure:last-child {
+    grid-column: 1/-1;
+  }
+  .spreads :global(img) {
+    width: 100%;
+  }
+  figcaption {
+    margin-top: 8px;
+  }
+  footer {
+    border-top: 2px solid;
+    padding-top: 1rem;
+  }
+  footer p {
+    font: clamp(18px, 2vw, 38px)/1.45 var(--serif);
+    max-width: 38em;
+    margin: 1em 0 2em;
+  }
+  footer a {
+    font: 740 5vw/1.1 var(--sans);
+    letter-spacing: -0.05em;
+    background: var(--acid);
+  }
+  @media (min-aspect-ratio: 17/10) and (min-width: 661px) {
+    .poster {
+      min-height: 56vw;
+    }
+    .assemble {
+      width: 80vw;
+    }
+  }
+  @media (max-aspect-ratio: 6/5) {
+    .assemble {
+      top: 26%;
+      bottom: 16%;
+    }
+    .cut-c {
+      width: 49%;
+      left: 25%;
+    }
+    .cut-a {
+      left: 0;
+      width: 35%;
+      top: 12%;
+    }
+    .cut-b {
+      right: 0;
+      width: 32%;
+      top: 10%;
+    }
+    .strip {
+      font-size: 8vw;
+      top: 61%;
+    }
+  }
+  @media (max-width: 800px) {
+    .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7vw 3vw;
+    }
+    .shelf h2 {
+      font-size: 18px;
+    }
+    nav,
+    .caption,
+    .caption time,
+    header,
+    header time {
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 660px) {
+    nav a span,
+    .caption span:last-child {
+      display: none;
+    }
+    .poster {
+      max-height: 182vw;
+    }
+    .poster h1 {
+      transform: scaleY(1.65);
+    }
+    .assemble {
+      top: 24%;
+      bottom: 14%;
+    }
+    .cut-c {
+      width: 71%;
+      left: 14%;
+      top: 0;
+      outline: 1vw solid #f1efe7;
+    }
+    .cut-a {
+      left: -7%;
+      width: 40%;
+      top: -6%;
+    }
+    .cut-b {
+      right: -6%;
+      width: 40%;
+      top: 16%;
+    }
+    .strip {
+      font-size: 11vw;
+      top: 62%;
+      right: -5%;
+    }
+    .issue-no {
+      font-size: 25vw;
+    }
+    .contents h1,
+    .credits h1 {
+      margin-block: 0.4em 0.6em;
+    }
+    .credits {
+      display: block;
+    }
+    .credits figure {
+      width: 48%;
+      margin: 0 0 10vw 5vw;
+    }
+    .credits p {
+      font-size: 24px;
+    }
+    .credits p:lang(zh-Hant) {
+      font-size: 18px;
+    }
+    header {
+      padding-block: 6vw;
+      gap: 6vw;
+    }
+    header h1 {
+      font-size: 12vw;
+    }
+    .spreads {
+      display: flex;
+      flex-direction: column;
+      gap: 12vw;
+    }
+    .spreads figure {
+      width: 100%;
+    }
+    .spreads figure:nth-child(3n + 2) {
+      width: 72%;
+      align-self: end;
+    }
+    .spreads figure:nth-child(3n + 1) {
+      width: 86%;
+      align-self: start;
+    }
+    footer a {
+      font-size: 9vw;
+    }
+  }
+</style>

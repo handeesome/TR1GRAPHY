@@ -1,0 +1,885 @@
+---
+import { series, url } from "../data/series";
+import Photo from "../components/Photo.astro";
+
+interface Props {
+  mode: number;
+  embedded?: boolean;
+}
+const { mode, embedded = false } = Astro.props;
+const initial = [3, 3, 0, 2][mode];
+const headings = [
+  ["360D", "Festival"],
+  ["愛惜", "翻閱。"],
+  ["Sacred", "Loop!!"],
+  ["執手", "眷顧。"],
+  ["Singers’", "on Team"],
+  ["Todoo® Card", "E-Instant Film"],
+  ["Heaven", "Rehearsal"],
+  ["大地", "掌紋。"],
+];
+const first = series[initial];
+---
+
+<section
+  class:list={["rooms", "mode" + mode, { embedded }]}
+  data-rooms
+  data-active={initial}
+  style={{ "--wall": first.color, "--text": first.ink }}
+  aria-label="Project colours"
+>
+  <slot />
+  <div class="displays" aria-live="polite">
+    {series.map((p, i) => (
+      <article
+        hidden={i !== initial}
+        data-room={p.id}
+        data-bg={p.color}
+        data-ink={p.ink}
+        class:list={["room", p.id, { han: /[\u4e00-\u9fff]/.test(p.title) }]}
+      >
+        <div class="visual">
+          <svg
+            class="emblem"
+            viewBox="0 0 500 500"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            {i === 0 &&
+              Array.from({ length: 10 }, (_, j) => (
+                <rect
+                  width="340"
+                  height="340"
+                  x="80"
+                  y="80"
+                  transform={`rotate(${j * 9} 250 250)`}
+                />
+              ))}
+            {i === 1 &&
+              Array.from({ length: 15 }, (_, j) => (
+                <path
+                  d="M250 446V67H408V446Z"
+                  transform={`rotate(${j * 8 - 75} 250 446)`}
+                />
+              ))}
+            {i === 2 &&
+              Array.from({ length: 11 }, (_, j) => (
+                <ellipse
+                  cx="250"
+                  cy="250"
+                  rx="247"
+                  ry="105"
+                  transform={`rotate(${j * 16} 250 250)`}
+                />
+              ))}
+            {i === 3 && (
+              <>
+                <circle cx="175" cy="291" r="171" />
+                <circle cx="325" cy="209" r="171" />
+              </>
+            )}
+            {i === 4 &&
+              Array.from({ length: 48 }, (_, j) => (
+                <path d="M250 4V160" transform={`rotate(${j * 7.5} 250 250)`} />
+              ))}
+            {i === 5 &&
+              Array.from({ length: 7 }, (_, j) => (
+                <rect
+                  x="80"
+                  y="36"
+                  width="290"
+                  height="390"
+                  transform={`translate(${j * 8} ${j * 8})`}
+                />
+              ))}
+            {i === 6 &&
+              Array.from({ length: 9 }, (_, j) => (
+                <path
+                  d="M0 250Q150 -100 250 250T500 250"
+                  transform={`translate(0 ${j * 18 - 72})`}
+                />
+              ))}
+            {i === 7 &&
+              Array.from({ length: 12 }, (_, j) => (
+                <ellipse
+                  cx="250"
+                  cy="250"
+                  rx={246 - j * 12}
+                  ry={192 - j * 12}
+                  transform={`rotate(${j * 4 - 22} 250 250)`}
+                />
+              ))}
+          </svg>
+          <div class="main-print">
+            <Photo
+              photo={p.cover}
+              eager={i === initial}
+              sizes="(max-width: 740px) 68vw, 40vw"
+            />
+          </div>
+          {(mode === 3 || [0, 1, 2, 4, 6, 7].includes(i)) && (
+            <div class="echo">
+              <Photo
+                photo={p.photos[[3, 0, 5, 6, 1, 3, 4, 7][i]]}
+                sizes="22vw"
+              />
+            </div>
+          )}
+          {mode === 3 && (
+            <div class="third">
+              <Photo photo={p.photos[8]} sizes="23vw" />
+            </div>
+          )}
+        </div>
+        <div class="panel">
+          <div class="tag">
+            Exhibition № {p.id.slice(1)} <span>/</span> {p.category}
+          </div>
+          <h1
+            lang={/[\u4e00-\u9fff]/.test(p.title) ? "zh-Hant" : "en"}
+            aria-label={p.title}
+          >
+            {headings[i].map((part) => (
+              <span>{part}</span>
+            ))}
+          </h1>
+          <div class="date">
+            <time datetime={p.date}>{p.date.replaceAll("-", " / ")}</time>　·　
+            {p.photos.length} plates
+          </div>
+          <a class="enter" href={url("t02", p.id)}>
+            Enter exhibition <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        {mode === 2 && (
+          <div class="spine">
+            <span>TR1GRAPHY</span>
+            <span>Vol. {p.id.slice(1)}</span>
+          </div>
+        )}
+      </article>
+    ))}
+  </div>
+  <div class="rail">
+    <div class="palette" role="group" aria-label="Select exhibition">
+      {series.map((p, i) => (
+        <button
+          type="button"
+          data-pick={i}
+          aria-pressed={i === initial}
+          title={p.title}
+          aria-label={p.id + " " + p.title}
+        >
+          <span style={{ background: p.color, color: p.ink }}>
+            {p.id.slice(1)}
+          </span>
+        </button>
+      ))}
+    </div>
+    <div class="steps">
+      {mode === 3 && (
+        <button class="replay" type="button" data-replay>
+          ↻ Replay
+        </button>
+      )}
+      <button type="button" data-step="-1" aria-label="Previous project">
+        ←
+      </button>
+      <span data-count>{first.id.slice(1)} / 08</span>
+      <button type="button" data-step="1" aria-label="Next project">
+        →
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-rooms]")) {
+    const rooms = [...root.querySelectorAll<HTMLElement>("[data-room]")];
+    const choices = [
+      ...root.querySelectorAll<HTMLButtonElement>("[data-pick]"),
+    ];
+    let current = Number(root.dataset.active);
+    const replay = () => {
+      for (const animation of rooms[current].getAnimations({ subtree: true })) {
+        animation.currentTime = 0;
+        animation.play();
+      }
+    };
+    function show(next: number, update = true) {
+      current = (next + rooms.length) % rooms.length;
+      root.dataset.active = String(current);
+      const selected = rooms[current];
+      root.style.setProperty("--wall", selected.dataset.bg!);
+      root.style.setProperty("--text", selected.dataset.ink!);
+      rooms.forEach((el, i) => {
+        el.hidden = i !== current;
+        choices[i].setAttribute("aria-pressed", String(i === current));
+      });
+      root.querySelector("[data-count]")!.textContent =
+        selected.dataset.room!.slice(1) + " / 08";
+      if (update)
+        history.replaceState(history.state, "", "#" + selected.dataset.room);
+    }
+    const restore = () => {
+      const target = rooms.findIndex(
+        (room) => "#" + room.dataset.room === location.hash,
+      );
+      if (target >= 0) show(target, false);
+    };
+    restore();
+    window.addEventListener("hashchange", restore);
+    choices.forEach((b, i) => (b.onclick = () => show(i)));
+    root
+      .querySelectorAll<HTMLButtonElement>("[data-step]")
+      .forEach(
+        (b) => (b.onclick = () => show(current + Number(b.dataset.step))),
+      );
+    root.querySelector("[data-replay]")?.addEventListener("click", replay);
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.defaultPrevented ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        document.querySelector("dialog[open]") ||
+        (e.target instanceof HTMLElement &&
+          e.target.closest("input,select,textarea,[contenteditable]"))
+      )
+        return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      show(current + (e.key === "ArrowLeft" ? -1 : 1));
+      if (choices.includes(document.activeElement as HTMLButtonElement))
+        choices[current].focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .rooms {
+    --inset: 5vw;
+    --height: calc(100svh - 56px);
+    color: var(--text);
+    background: var(--wall);
+    transition:
+      background-color 0.44s ease,
+      color 0.3s;
+    min-height: var(--height);
+    display: flex;
+    flex-direction: column;
+    font-family: var(--sans);
+    isolation: isolate;
+  }
+  .embedded {
+    --height: 100svh;
+  }
+  .displays {
+    flex: 1;
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    padding: 2.4svh var(--inset);
+  }
+  .room {
+    width: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rooms .displays .room[hidden] {
+    display: none;
+  }
+  .visual {
+    position: relative;
+    width: min(50vw, 71svh);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    order: 2;
+  }
+  .emblem,
+  .echo,
+  .third {
+    position: absolute;
+  }
+  .emblem {
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    opacity: 0.83;
+  }
+  .main-print {
+    position: relative;
+    width: 71%;
+  }
+  .visual :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .echo {
+    width: 31%;
+    right: 0;
+    bottom: 2%;
+    border: 4px solid var(--wall);
+  }
+  .panel {
+    position: relative;
+    width: 42%;
+    z-index: 1;
+  }
+  .tag,
+  .date,
+  .steps span,
+  .spine {
+    font: clamp(11px, 1vw, 17px)/1.5 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .tag span {
+    padding: 0 0.65rem;
+  }
+  h1 {
+    font: 650 min(9.6vw, 16svh)/0.91 var(--sans);
+    letter-spacing: -0.084em;
+    margin: 4vh 0 4vh -0.045em;
+  }
+  h1 span {
+    display: block;
+    white-space: nowrap;
+  }
+  .han h1 {
+    font: 400 min(11.1vw, 18svh)/1.06 var(--zh);
+    letter-spacing: 0.05em;
+  }
+  .P04 h1 span + span {
+    padding-left: 0.55em;
+  }
+  .P03 h1 {
+    font-weight: 850;
+    font-style: italic;
+  }
+  .P05 h1 {
+    font: italic min(10.7vw, 16svh)/0.85 var(--serif);
+  }
+  .P06 h1 {
+    font: normal min(6.9vw, 12svh)/1.04 var(--serif);
+    letter-spacing: -0.05em;
+  }
+  .P07 h1 {
+    font-size: min(8.1vw, 13svh);
+    font-weight: 390;
+    letter-spacing: -0.07em;
+  }
+  .P01 .main-print {
+    width: 61%;
+    margin-right: 12%;
+  }
+  .P01 .echo {
+    width: 37%;
+    right: 4%;
+  }
+  .P02 .main-print {
+    margin-left: 17%;
+    width: 62%;
+  }
+  .P02 .echo,
+  .P07 .echo {
+    right: auto;
+    left: 3%;
+  }
+  .P03 .main-print {
+    width: 65%;
+    margin-right: 15%;
+  }
+  .P03 .echo {
+    top: 15%;
+    width: 35%;
+    bottom: auto;
+  }
+  .P05 .main-print {
+    margin-top: 4%;
+    width: 65%;
+  }
+  .P05 .echo {
+    width: 27%;
+    bottom: 0;
+  }
+  .P06 .main-print {
+    width: 48%;
+  }
+  .P07 .main-print {
+    margin-left: 18%;
+  }
+  .P08 .main-print {
+    width: 91%;
+    margin-top: -10%;
+  }
+  .P08 .echo {
+    width: 41%;
+    bottom: 8%;
+    right: 4%;
+  }
+  .enter {
+    display: flex;
+    align-items: center;
+    gap: 1.8em;
+    width: max-content;
+    min-height: 46px;
+    padding: 7px 0;
+    border-bottom: 1px solid;
+    margin-top: 5svh;
+    font: 500 clamp(15px, 1.4vw, 22px) var(--sans);
+    letter-spacing: -0.03em;
+  }
+  .enter span {
+    font-size: 1.35em;
+    transition: transform 0.25s;
+  }
+  .enter:hover span {
+    transform: translate(3px, -3px);
+  }
+  .rail,
+  .steps,
+  .palette,
+  .palette button,
+  .steps button {
+    display: flex;
+    align-items: center;
+  }
+  .rail {
+    margin: 0 var(--inset);
+    padding: 2svh 0 2.8svh;
+    border-top: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    justify-content: space-between;
+  }
+  .palette {
+    gap: 4px;
+  }
+  .palette button {
+    height: 44px;
+    justify-content: center;
+    padding: 2px;
+  }
+  .palette button span {
+    display: grid;
+    place-items: center;
+    width: clamp(36px, 4.25vw, 84px);
+    height: 32px;
+    font: 12px var(--mono);
+    border: 1px solid #8884;
+    transition: transform 0.24s;
+  }
+  .palette button[aria-pressed="true"] span {
+    outline: 1px solid var(--text);
+    outline-offset: 1px;
+  }
+  .palette button:hover span {
+    transform: translateY(-3px);
+  }
+  .steps {
+    gap: 16px;
+    margin-right: 60px;
+  }
+  .steps button {
+    font: 28px var(--sans);
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+  }
+  .steps button:hover {
+    outline: 1px solid;
+  }
+  .steps .replay {
+    width: auto;
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  .rooms :focus-visible {
+    outline: 2px dashed currentColor;
+    outline-offset: 2px;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.16;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes iris {
+    from {
+      opacity: 0.1;
+      transform: scale(0.9) rotate(-8deg);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .room:not([hidden]) .panel,
+  .room:not([hidden]) .main-print {
+    animation: arrive 0.55s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  }
+  .room:not([hidden]) .emblem,
+  .room:not([hidden]) .echo {
+    animation: iris 0.68s ease-out both;
+  }
+
+  /* The jacket is a physical boundary. Each series can use a different trim. */
+  .mode2 {
+    background: color-mix(in srgb, var(--wall) 17%, #eae8e2);
+    color: #242318;
+  }
+  .mode2 .displays {
+    padding-block: 3svh;
+    container-type: inline-size;
+  }
+  .mode2 .room {
+    width: min(51svh, 58vw);
+    aspect-ratio: 3/4;
+    background: var(--wall);
+    color: var(--text);
+    container-type: inline-size;
+    box-shadow:
+      1px 2px 0 #383631,
+      3px 4px 0 #faf7ed,
+      4px 5px 0 #383631,
+      9px 16px 24px #20190c33;
+    display: block;
+    animation: arrive 0.45s ease-out both;
+  }
+  .mode2 .room[hidden] {
+    display: none;
+  }
+  .mode2 .room:after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 2%;
+    border-left: 1px solid #0004;
+    border-right: 2px solid #fff2;
+    pointer-events: none;
+  }
+  .mode2 .visual {
+    width: 80%;
+    position: absolute;
+    left: 10%;
+    bottom: 7%;
+  }
+  .mode2 .panel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+  .mode2 .tag {
+    position: absolute;
+    left: 8%;
+    top: 5%;
+    font-size: 2.4cqw;
+  }
+  .mode2 .date {
+    position: absolute;
+    bottom: 3%;
+    right: 6%;
+    font-size: 2.3cqw;
+  }
+  .mode2 h1 {
+    position: absolute;
+    top: 10%;
+    left: 8%;
+    margin: 0;
+    font-size: 14.6cqw;
+    line-height: 0.89;
+    letter-spacing: -0.066em;
+  }
+  .mode2 .P06 h1 {
+    font-size: 12cqw;
+  }
+  .mode2 .P07 h1 {
+    font-size: 13.3cqw;
+  }
+  .mode2 .P03 h1 {
+    font-size: 16cqw;
+  }
+  .mode2 .han h1 {
+    font-size: 16cqw;
+    letter-spacing: 0;
+    top: 14%;
+  }
+  .mode2 .han h1 span {
+    display: inline;
+    padding: 0;
+  }
+  .mode2 .P02 .visual,
+  .mode2 .P04 .visual {
+    width: 90%;
+    left: 5%;
+  }
+  .mode2 .P08 .visual {
+    width: 90%;
+    left: 5%;
+    bottom: 4%;
+  }
+  .mode2 .P08 h1 {
+    writing-mode: vertical-rl;
+    font-size: 11cqw;
+    top: 10%;
+  }
+  .mode2 .P08 .main-print {
+    margin: 0 0 -10% 9%;
+    width: 80%;
+  }
+  .mode2 .echo {
+    border-width: 2px;
+  }
+  .mode2 .spine {
+    position: absolute;
+    bottom: 3%;
+    left: 7%;
+    font-size: 2.3cqw;
+    display: flex;
+    gap: 1em;
+  }
+  .mode2 .enter {
+    position: absolute;
+    left: calc(100% + 4vw);
+    bottom: 0;
+    color: #242318;
+  }
+  .mode2 .palette button[aria-pressed="true"] span {
+    outline-color: #242318;
+  }
+
+  /* The three prints separate as the wall opens. */
+  .mode3 .room {
+    display: grid;
+    grid-template-columns: 43% 57%;
+  }
+  .mode3 .panel {
+    width: 100%;
+  }
+  .mode3 .visual {
+    width: 100%;
+    aspect-ratio: auto;
+    height: min(70svh, 60vw);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .mode3 .visual .main-print {
+    width: min(67%, 49svh);
+    margin: 0;
+    z-index: 2;
+    animation: curtain 1s cubic-bezier(0.2, 0.68, 0.27, 1) both;
+  }
+  .mode3 .P08 .main-print {
+    width: 80%;
+  }
+  .mode3 .visual .echo,
+  .mode3 .visual .third {
+    inset: 5% auto auto 0;
+    width: 29%;
+    border: 0;
+    animation: part 0.95s ease both;
+  }
+  .mode3 .visual .third {
+    inset: auto 0 5% auto;
+    --shift: -62%;
+  }
+  .mode3 .room .panel {
+    animation: caption 1s ease both;
+  }
+  .mode3 .visual .emblem {
+    opacity: 0.28;
+  }
+  @keyframes curtain {
+    from {
+      clip-path: inset(50% 0);
+      transform: scale(0.93);
+    }
+    to {
+      clip-path: inset(0);
+      transform: scale(1);
+    }
+  }
+  @keyframes part {
+    from {
+      opacity: 0;
+      transform: translateX(var(--shift, 62%));
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  @keyframes caption {
+    0%,
+    14% {
+      opacity: 0.2;
+      transform: translateX(-5%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .steps {
+      gap: 5px;
+      margin-right: 35px;
+    }
+    .mode2 .room {
+      width: min(51svh, 47vw);
+    }
+    .mode2 .enter {
+      left: calc(100% + 2vw);
+      gap: 0.5em;
+    }
+  }
+  @media (max-width: 740px), (max-aspect-ratio: 4/5) {
+    .rooms {
+      --inset: 5vw;
+    }
+    .displays {
+      padding-block: 2.2svh;
+    }
+    .room,
+    .mode3 .room {
+      display: flex;
+      flex-direction: column;
+      gap: 2svh;
+    }
+    .visual,
+    .mode3 .visual {
+      width: min(78vw, 45svh);
+      height: auto;
+      aspect-ratio: 1;
+      order: 0;
+    }
+    .mode3 .visual {
+      width: min(89vw, 49svh);
+      aspect-ratio: 1.12;
+    }
+    .room .panel {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 9px;
+    }
+    .panel .tag,
+    .panel .date {
+      font-size: clamp(10px, 2.3vw, 14px);
+    }
+    .panel .tag {
+      grid-column: 1/-1;
+    }
+    .panel h1,
+    .panel .date {
+      grid-column: 1/-1;
+    }
+    .panel h1 {
+      margin: 0 0 0 -0.04em;
+      font-size: 12vw;
+      letter-spacing: -0.064em;
+    }
+    .panel h1 span {
+      display: inline;
+    }
+    .panel h1 span + span:before {
+      content: " ";
+    }
+    .han h1 {
+      font-size: 15vw;
+      letter-spacing: 0;
+    }
+    .han h1 span + span {
+      padding: 0;
+    }
+    .han h1 span + span:before {
+      content: "";
+    }
+    .P05 h1 {
+      font-size: 12vw;
+    }
+    .P06 h1 {
+      font-size: 7.6vw;
+    }
+    .P07 h1 {
+      font-size: 10.4vw;
+    }
+    .panel .enter {
+      grid-column: 2;
+      grid-row: 3;
+      font-size: 13px;
+      gap: 0.55em;
+      margin: 0;
+      min-height: 36px;
+      padding: 0;
+    }
+    .panel .date {
+      align-self: center;
+      font-size: 10px;
+    }
+    .rail {
+      flex-direction: column;
+      gap: 1svh;
+      align-items: stretch;
+      padding-block: 1.2svh;
+    }
+    .palette {
+      justify-content: space-between;
+      gap: 1px;
+    }
+    .palette button {
+      flex: 1;
+    }
+    .palette button span {
+      width: 100%;
+    }
+    .steps {
+      margin: 0;
+      justify-content: center;
+      gap: 2vw;
+    }
+    .mode2 .displays {
+      padding-bottom: 70px;
+    }
+    .mode2 .room {
+      width: min(80vw, 50svh);
+    }
+    .mode2 .room .panel {
+      display: block;
+    }
+    .mode2 .enter {
+      top: calc(100% + 12px);
+      left: 0;
+      bottom: auto;
+      font-size: 15px;
+      gap: 16px;
+    }
+    .mode2 .panel h1 span + span:before {
+      content: "";
+    }
+    .mode2 .panel h1 span {
+      display: block;
+    }
+    .mode2 .han .panel h1 span {
+      display: inline;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rooms,
+    .rooms * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>

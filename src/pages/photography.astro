@@ -1,0 +1,96 @@
+---
+import Studio from "../layouts/Studio.astro";
+import Photo from "../components/Photo.astro";
+import { series } from "../data/series";
+import { existsSync } from "node:fs";
+import approved from "../data/public-photos.json";
+const local = import.meta.env.DEV && existsSync(".local/sources.json");
+---
+
+<Studio
+  title="Photography Library"
+  section="/photography/"
+  subtitle={
+    local
+      ? "Local proofs · 8 series / 72 frames in post order. Publication pending."
+      : "8 series / 72 frames · " +
+        Object.keys(approved).length +
+        " approved. Other images are placeholders."
+  }
+>
+  <a href="/themes/t03/index/" slot="actions" class="under">
+    Open register ↗
+  </a>
+  {series.map((p) => (
+    <section class="rule" id={p.id}>
+      <div class="line">
+        <h2>
+          <span class="mono accent">{p.id}</span>　{p.title}
+        </h2>
+        <span class="mono">{p.date}</span>
+      </div>
+      <p>
+        {p.category}　·　09 frames　·　Suggested cover 0{p.cover.id.slice(-1)}　
+        <i style={"background:" + p.color}></i> {p.color}
+      </p>
+      <div class="strip">
+        {p.photos.map((photo, j) => (
+          <a href={"/themes/t03/" + p.id + "/#frame-" + (j + 1)}>
+            <Photo photo={photo} sizes="(max-width:760px) 28vw, 10vw" />
+            <span class="mono">
+              0{j + 1}
+              {photo === p.cover ? "　●" : ""}
+            </span>
+          </a>
+        ))}
+      </div>
+      {p.id === "P04" && (
+        <p>06 · Two photographs in one supplied composition.</p>
+      )}
+      {p.id === "P06" && (
+        <p>02 / 03 · Similar compositions retained in sequence.</p>
+      )}
+      <div class="links">
+        <a class="go" href={"/compare/?view=" + p.id}>
+          Compare project →
+        </a>
+        <a class="go" href={"/interactions/project-colors/1/#" + p.id}>
+          Test colour →
+        </a>
+      </div>
+    </section>
+  ))}
+</Studio>
+<style>
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 12px;
+    margin: 20px auto 10px;
+  }
+  .strip :global(img) {
+    margin-bottom: 6px;
+    width: 100%;
+  }
+  .strip a:hover {
+    color: var(--red);
+  }
+  i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+  }
+  .links {
+    display: flex;
+    gap: 22px;
+  }
+  @media (max-width: 760px) {
+    .strip {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .line {
+      flex-wrap: wrap;
+    }
+  }
+</style>

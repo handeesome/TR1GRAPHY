@@ -1,0 +1,101 @@
+---
+import Page from "../../../layouts/Page.astro";
+import { themes } from "../../../data/studio";
+import { series, url } from "../../../data/series";
+import Zine from "../../../themes/Zine.astro";
+import Exhibition from "../../../themes/Exhibition.astro";
+import Catalogue from "../../../themes/Catalogue.astro";
+import Gallery from "../../../themes/Gallery.astro";
+import Journal from "../../../themes/Journal.astro";
+import Interactive from "../../../themes/Interactive.astro";
+import Save from "../../../components/Save.astro";
+import Viewer from "../../../components/Viewer.astro";
+export function getStaticPaths() {
+  return themes.flatMap((theme, i) =>
+    [undefined, "index", "about", ...series.map((p) => p.id)].map((view) => ({
+      params: { theme: theme.id, view },
+      props: { i, view: view ?? "home" },
+    })),
+  );
+}
+const { i, view } = Astro.props;
+const theme = themes[i],
+  Site = [Zine, Exhibition, Catalogue, Gallery, Journal, Interactive][i];
+const current = series.find((p) => p.id === view);
+---
+
+<Page title={(current ? current.title + " · " : "") + theme.name}>
+  <script is:inline>
+    if (window.self !== window.top)
+      document.documentElement.classList.add("framed");
+  </script>
+  <Site view={view} project={current ?? series[0]} />
+  {current && <Viewer project={current} />}
+  <details class="escape">
+    <summary>↖ Lab</summary>
+    <div>
+      <a href="/">← Showroom</a>
+      <Save id={theme.id} />
+    </div>
+    {themes.map((t) => (
+      <a
+        aria-current={t.id === theme.id ? "page" : undefined}
+        href={url(t.id, view)}
+      >
+        {t.id.toUpperCase()}　{t.name}
+      </a>
+    ))}
+    <a
+      href={
+        "/compare/?left=" +
+        theme.id +
+        "&right=" +
+        themes[(i + 1) % 6].id +
+        "&view=" +
+        (view === "home" ? "" : view)
+      }
+    >
+      Compare ↗
+    </a>
+    <a href={"/elements/?theme=" + theme.id}>Collect elements ↗</a>
+  </details>
+</Page>
+<style>
+  :global(.framed) .escape {
+    display: none;
+  }
+  .escape {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 99;
+    background: #fcfbf3;
+    color: #222;
+    font: 13px var(--sans);
+    border: 1px solid #222;
+    max-height: 85svh;
+    overflow: auto;
+  }
+  summary {
+    cursor: pointer;
+    padding: 9px 13px;
+    list-style: none;
+  }
+  .escape[open] {
+    width: min(300px, 94vw);
+    padding: 8px;
+  }
+  .escape div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .escape a {
+    display: block;
+    padding: 10px 12px;
+  }
+  .escape [aria-current],
+  .escape a:hover {
+    color: var(--red);
+  }
+</style>

@@ -1,6 +1,16 @@
 # 架构
 
-Astro 静态生成页面，TypeScript 负责局部行为。src/layouts/Page.astro 提供文档和字体，src/styles/lab.css 只管理评审工具。src/pages/index.astro 从注册表生成目录，src/pages/lab/[id].astro 生成有 view 的变体。每个实验保留独立组件样式。O01 与 H01 共用 Book，动画由 src/utils/opening.ts 使用 Web Animations API 控制。
+## Vol. 02 · Showroom
+
+首页使用 Studio 和 src/data/studio.ts 的主题、元素及交互注册表。研究数据独立放在 src/data/references.ts。src/pages/themes/[theme]/[...view].astro 生成每主题 11 个页面，只共用元信息、返回控件、顺序和查看器。独立组件及局部样式在 src/themes 中。添加新主题时按注册表顺序添加组件，将首页、index、about 和系列编号映射到同一个 view 协议，并注册局部元素。
+
+series.ts 保存八组作品的可展示字段。Photo.astro 使用本机开发衍生图或逐帧公开清单，详见 PHOTOGRAPHY_ASSETS.md。Frame 只在本站嵌入真实页面，ResizeObserver 等比缩放。展厅预览不可交互，compare 的两侧分别可以导航。参考网站只提供外链。真实页面 URL 和桌面或手机参数保存在比较页地址中。
+
+Save 以稳定编号为键保存 tr1graphy.direction.v1。浏览器 localStorage 记录书签和短评，不发送到服务端。导出 JSON 包含时间、分类、名称、链接与笔记。旧实验前缀 legacy- 避免旧字体 T01 与主题 t01 冲突。没有自动合并或云端同步。
+
+## Vol. 01 · 保留的实验
+
+Astro 静态生成页面，TypeScript 负责局部行为。src/layouts/Page.astro 提供文档和字体，src/styles/lab.css 只管理评审工具。src/pages/studies.astro 从注册表生成旧目录，src/pages/lab/[id].astro 生成有 view 的变体。每个实验保留独立组件样式。O01 与 H01 共用 Book，动画由 src/utils/opening.ts 使用 Web Animations API 控制。
 
 ## 内容边界
 

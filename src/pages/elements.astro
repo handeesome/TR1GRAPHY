@@ -1,0 +1,84 @@
+---
+import Studio from "../layouts/Studio.astro";
+import Frame from "../components/Frame.astro";
+import Save from "../components/Save.astro";
+import { elements, themes } from "../data/studio";
+---
+
+<Studio section="/elements/" title="Element Library">
+  <a class="under" slot="actions" href="/studies/">
+    Original studies ↗
+  </a>
+  <div class="tools">
+    <select aria-label="Element category" id="category">
+      <option value="">All patterns</option>
+      {[...new Set(elements.map((e) => e.category))].map((c) => (
+        <option>{c}</option>
+      ))}
+    </select>
+    <select id="theme" aria-label="Theme">
+      <option value="">All themes</option>
+      {themes.map((t) => (
+        <option value={t.id}>{t.name}</option>
+      ))}
+      <option value="legacy">Vol. 01</option>
+    </select>
+    <button class="under" id="reset">
+      Clear filters
+    </button>
+  </div>
+  <p hidden id="empty">
+    No matching patterns. Try another theme.
+  </p>
+  <div class="grid thirds">
+    {elements.map((e) => (
+      <article
+        data-theme={
+          e.href.split("/")[1] === "lab" ? "legacy" : e.href.split("/")[2]
+        }
+        data-category={e.category}
+      >
+        <a class="thumb" href={e.href} aria-label={e.name}>
+          <Frame href={e.href} />
+        </a>
+        <div class="line">
+          <h3>{e.name}</h3>
+          <Save id={e.id} />
+        </div>
+        <div class="mono accent">{e.category}</div>
+        <p>{e.note}</p>
+        <p class="source">{e.source}</p>
+        <a class="go" href={e.href}>
+          Try pattern ↗
+        </a>
+      </article>
+    ))}
+  </div>
+</Studio>
+<style>
+  .studio .source {
+    font-size: 12px;
+  }
+</style>
+<script>
+  const category = document.querySelector<HTMLSelectElement>("#category")!,
+    theme = document.querySelector<HTMLSelectElement>("#theme")!;
+  theme.value = new URLSearchParams(location.search).get("theme") || "";
+  function filter() {
+    let n = 0;
+    document.querySelectorAll<HTMLElement>("article").forEach((a) => {
+      a.hidden = !!(
+        (category.value && category.value !== a.dataset.category) ||
+        (theme.value && theme.value !== a.dataset.theme)
+      );
+      if (!a.hidden) n++;
+    });
+    document.querySelector<HTMLElement>("#empty")!.hidden = !!n;
+  }
+  category.onchange = theme.onchange = filter;
+  document.querySelector<HTMLButtonElement>("#reset")!.onclick = () => {
+    category.value = theme.value = "";
+    filter();
+  };
+  filter();
+</script>
