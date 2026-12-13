@@ -82,7 +82,7 @@ svg {
   letter-spacing: -0.065em;
 }
 .brand img {
-  width: 1.18em;
+  width: max(26px, 1.34em);
 }
 dialog {
   width: min(460px, 90vw);
