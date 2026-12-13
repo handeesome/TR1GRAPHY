@@ -1,0 +1,13 @@
+references/
+.review*
+.local/
+*.local.*
+screenshots/
+test-results/
+playwright-report/
+dist/
+node_modules/
+.astro/
+.netlify/
+.env*
+*.log

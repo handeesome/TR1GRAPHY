@@ -1,0 +1,80 @@
+---
+import { study } from "../data/collection";
+import Print from "./Print.astro";
+import Icon from "./Icon.astro";
+const { start = 0 } = Astro.props;
+---
+
+<div class="sequence" data-start={start}>
+  <div class="frames">
+    {study.photos.map((photo, i) => (
+      <div class="frame" hidden={i !== start}>
+        <Print photo={photo} />
+      </div>
+    ))}
+  </div>
+  <div class="stepper">
+    <button aria-label="Previous photograph">
+      <Icon name="back" />
+    </button>
+    <span class="mono" aria-live="polite">
+      <b>{study.photos[start].id}</b> /{" "}
+      {String(study.photos.length).padStart(2, "0")}
+    </span>
+    <button aria-label="Next photograph">
+      <Icon name="next" />
+    </button>
+  </div>
+</div>
+<script>
+  for (const sequence of document.querySelectorAll<HTMLElement>(".sequence")) {
+    const frames = sequence.querySelectorAll<HTMLElement>(".frame");
+    let index = Number(sequence.dataset.start);
+    sequence.querySelectorAll("button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          frames[index].hidden = true;
+          index = (index + (i ? 1 : -1) + frames.length) % frames.length;
+          frames[index].hidden = false;
+          sequence.querySelector("b")!.textContent = String(index + 1).padStart(
+            2,
+            "0",
+          );
+        }),
+    );
+  }
+</script>
+<style>
+  .frame:not([hidden]) {
+    animation: print-in 0.38s ease-out;
+  }
+  @keyframes print-in {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  button:hover {
+    opacity: 0.65;
+  }
+  b {
+    font-weight: inherit;
+  }
+  .frame :global(img) {
+    width: 100%;
+    height: auto;
+  }
+</style>

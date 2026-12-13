@@ -1,0 +1,96 @@
+---
+import Sequence from "../components/Sequence.astro";
+const { opening = false } = Astro.props;
+---
+
+<section class="stage book">
+  <div class="binding">
+    <div class="word">TR1GRAPHY</div>
+    <h1>
+      An Archive
+      <br />
+      <i>of Details</i>
+    </h1>
+    <p class="mono">Photographer &amp; Visual Storyteller</p>
+    <Sequence start={opening ? 1 : 0} />
+  </div>
+</section>
+<style>
+  .book {
+    display: grid;
+    place-items: center;
+    background: #eae8df;
+    padding: 5vh 0;
+  }
+  .binding {
+    position: relative;
+    width: min(84vw, 124svh, 1580px);
+    container-type: inline-size;
+  }
+  .word {
+    position: absolute;
+    top: 0;
+    font-size: 2.6cqw;
+    letter-spacing: -0.07em;
+    font-weight: 780;
+  }
+  h1 {
+    position: absolute;
+    top: 30%;
+    left: -0.045em;
+    font: 11.6cqw/0.94 var(--serif);
+    letter-spacing: -0.07em;
+  }
+  h1 {
+    word-spacing: 0.065em;
+  }
+  i {
+    letter-spacing: -0.052em;
+  }
+  p {
+    position: absolute;
+    bottom: 12%;
+    font-size: clamp(10px, 1cqw, 16px);
+  }
+  .binding :global(.frames) {
+    width: 43%;
+    margin-left: auto;
+  }
+  .binding :global(.stepper) {
+    position: absolute;
+    bottom: -12px;
+    left: -12px;
+  }
+  @media (max-width: 700px) {
+    .book {
+      padding: 30px 0;
+    }
+    .binding {
+      width: 87vw;
+    }
+    .word,
+    h1,
+    p,
+    .binding :global(.stepper) {
+      position: static;
+    }
+    .word {
+      font-size: 5cqw;
+      width: fit-content;
+    }
+    h1 {
+      font-size: 18.5cqw;
+      margin: 7% 0 4%;
+    }
+    p {
+      margin-bottom: 8%;
+    }
+    .binding :global(.frames) {
+      width: min(76%, 38svh);
+    }
+    .binding :global(.stepper) {
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+  }
+</style>

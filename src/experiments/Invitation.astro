@@ -1,0 +1,78 @@
+---
+import Sequence from "../components/Sequence.astro";
+---
+
+<section class="stage invitation">
+  <p class="mono">TR1GRAPHY　 /　 Exhibition № 01</p>
+  <h1>
+    An Archive <i>of Details</i>
+  </h1>
+  <div class="mount">
+    <span class="mono">Plate study</span>
+    <Sequence start={1} />
+    <span lang="zh-Hant">細節之間</span>
+  </div>
+  <p class="end">A photographic exhibition</p>
+</section>
+<style>
+  .invitation {
+    color: #792d1f;
+    background: #f3ede1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: column;
+    padding: 6svh 0;
+    gap: 4svh;
+  }
+  h1 {
+    font: normal clamp(48px, 5vw, 100px)/1.12 var(--display);
+    letter-spacing: -0.065em;
+    text-align: center;
+  }
+  h1 {
+    word-spacing: 0.055em;
+  }
+  i {
+    font-family: var(--serif);
+    letter-spacing: -0.05em;
+  }
+  .mount {
+    position: relative;
+  }
+  .mount span {
+    position: absolute;
+    writing-mode: vertical-rl;
+    top: 50%;
+    right: calc(100% + 4vw);
+    transform: translateY(-50%) rotate(180deg);
+  }
+  .mount span:last-child {
+    left: calc(100% + 4vw);
+    right: auto;
+    transform: translateY(-50%);
+    font: 18px var(--zh);
+    letter-spacing: 0.35em;
+  }
+  .mount :global(.frames) {
+    width: min(27svh, 34vw);
+  }
+  .mount :global(.stepper) {
+    justify-content: center;
+    margin: 12px auto -12px;
+  }
+  .end {
+    font: italic 20px var(--serif);
+  }
+  @media (max-width: 700px) {
+    h1 {
+      font-size: 12vw;
+    }
+    i {
+      display: block;
+    }
+    .mount :global(.frames) {
+      width: min(32svh, 58vw);
+    }
+  }
+</style>

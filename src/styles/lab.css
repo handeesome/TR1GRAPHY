@@ -1,0 +1,155 @@
+body {
+  --bar: 64px;
+}
+.toolbar,
+.tools,
+.toolbar nav,
+.toolbar button,
+.return,
+.motion {
+  display: flex;
+  align-items: center;
+}
+.toolbar {
+  background: #fafaf8;
+  color: #23231f;
+  min-height: var(--bar);
+  border-bottom: 1px solid var(--line);
+  padding: 0 3vw;
+  gap: 2.5vw;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+.return,
+.toolbar button,
+.motion {
+  gap: 8px;
+  min-height: 40px;
+}
+.return {
+  font-weight: 650;
+}
+.current {
+  padding-left: 2.5vw;
+  border-left: 1px solid var(--line);
+}
+.toolbar nav {
+  gap: 3px;
+}
+.toolbar nav a {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 36px;
+}
+.toolbar nav [aria-current],
+#preview {
+  background: var(--ink);
+  color: white;
+}
+.tools {
+  margin-left: auto;
+  gap: 24px;
+}
+#preview {
+  padding: 0 16px;
+}
+.toolbar svg {
+  width: 16px;
+}
+.toolbar :is(a, button):hover {
+  color: var(--red);
+}
+.toolbar select {
+  padding: 8px;
+}
+.motion {
+  gap: 22px;
+}
+#restore {
+  display: none;
+}
+.clean {
+  --bar: 0px;
+}
+.clean :is(.toolbar, .settings) {
+  display: none;
+}
+.clean #restore {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  z-index: 5;
+  top: 6px;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  background: var(--ink);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.clean #restore:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+main:focus {
+  outline: none;
+}
+.stage {
+  min-height: calc(100svh - var(--bar));
+  position: relative;
+}
+@media (hover: none) {
+  .clean #restore {
+    opacity: 0.7;
+    width: 32px;
+    height: 32px;
+    top: 2px;
+    right: 2px;
+  }
+}
+@media (max-width: 960px) {
+  .toolbar {
+    gap: 14px;
+  }
+  .toolbar .current {
+    display: none;
+  }
+  .tools {
+    gap: 14px;
+  }
+}
+@media (max-width: 690px) {
+  body {
+    --bar: 56px;
+  }
+  body:has(.toolbar nav, .motion) {
+    --bar: 104px;
+  }
+  body.clean {
+    --bar: 0px;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 2px 12px;
+    padding: 6px 4vw;
+    font-size: 13px;
+  }
+  .toolbar nav,
+  .motion {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .toolbar nav a {
+    height: 40px;
+    width: 22%;
+  }
+  #preview {
+    padding: 0 10px;
+  }
+  .tools {
+    gap: 12px;
+  }
+}

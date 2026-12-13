@@ -1,0 +1,111 @@
+---
+import Print from "../components/Print.astro";
+import { plates } from "../data/collection";
+---
+
+<section class="stage spread">
+  <div class="mast">
+    <b>TR1GRAPHY</b>
+    <span class="mono">Selected photographs</span>
+    <span class="mono">Vol. 01</span>
+  </div>
+  <div class="pages">
+    <h1>
+      Studies in <i>motion</i>
+    </h1>
+    <figure class="lead">
+      <Print photo={plates[0]} />
+      <figcaption>Fig. 01　/　Stride</figcaption>
+    </figure>
+    <figure class="small">
+      <Print photo={plates[1]} sizes="22vw" />
+      <figcaption>02　/　Still</figcaption>
+    </figure>
+    <figure class="crop">
+      <Print photo={plates[3]} sizes="28vw" />
+      <figcaption>04　/　Impact</figcaption>
+    </figure>
+  </div>
+</section>
+<style>
+  .spread {
+    padding: 3vw 5vw;
+    background: #fcfbf8;
+  }
+  .mast {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-block: 1px solid;
+    padding: 10px 0;
+  }
+  b {
+    font-size: 1.7rem;
+    letter-spacing: -0.065em;
+  }
+  .pages {
+    display: grid;
+    grid-template-columns: 18fr 26fr 39fr;
+    gap: 3vw 4vw;
+    max-width: min(130svh, 1600px);
+    margin: 3vw auto 0;
+    align-items: end;
+  }
+  h1 {
+    font: clamp(60px, min(9.6vw, 14svh), 175px)/0.86 var(--serif);
+    grid-column: 1/3;
+    letter-spacing: -0.075em;
+    align-self: center;
+  }
+  i {
+    display: block;
+    color: #aa371f;
+    text-align: right;
+  }
+  .lead {
+    grid-area: 1/3/3/4;
+  }
+  figcaption {
+    margin-top: 10px;
+    font: 12px var(--mono);
+  }
+  .small {
+    align-self: start;
+  }
+  @media (min-width: 701px) and (min-aspect-ratio: 6/5) {
+    .spread {
+      padding-block: 2.5svh;
+    }
+    .pages {
+      max-width: min(115svh, 1600px);
+      margin-top: 4svh;
+      gap: 4svh 6svh;
+    }
+    h1 {
+      font-size: min(12svh, 165px);
+      word-spacing: 0.065em;
+    }
+  }
+  @media (max-width: 700px), (max-aspect-ratio: 4/5) {
+    .spread {
+      padding: 24px 5vw;
+    }
+    .mast span:first-of-type {
+      display: none;
+    }
+    .pages {
+      grid-template-columns: 2fr 3fr;
+      gap: 28px 16px;
+      margin-top: 36px;
+    }
+    h1 {
+      font-size: 16vw;
+      word-spacing: 0.05em;
+    }
+    .lead {
+      grid-area: 2/1/3/3;
+      width: 72%;
+      justify-self: end;
+    }
+  }
+</style>

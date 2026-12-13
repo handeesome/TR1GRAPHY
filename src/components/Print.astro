@@ -1,0 +1,35 @@
+---
+import { existsSync } from "node:fs";
+import type { Photo } from "../data/collection";
+interface Props {
+  photo: Photo;
+  sizes?: string;
+  decorative?: boolean;
+}
+const {
+  photo,
+  sizes = "(max-width: 700px) 88vw, 45vw",
+  decorative = false,
+} = Astro.props;
+const local = import.meta.env.DEV && existsSync(".local/selection.json");
+const src = "/prints/" + photo.id + "-";
+---
+
+<img
+  src={local ? src + "960.webp" : "/plate.svg"}
+  srcset={
+    local
+      ? [480, 960, 1440].map((w) => src + w + ".webp " + w + "w").join(", ")
+      : undefined
+  }
+  sizes={local ? sizes : undefined}
+  width={photo.width}
+  height={photo.height}
+  alt={
+    decorative
+      ? ""
+      : local
+        ? photo.alt
+        : "Study plate " + photo.id + " (placeholder)"
+  }
+/>

@@ -1,0 +1,193 @@
+---
+import Print from "../components/Print.astro";
+import { plates } from "../data/collection";
+---
+
+<section class="type-study">
+  <form class="settings">
+    <label>
+      Paper
+      <select name="paper">
+        <option value="#f5f2eb">Warm paper</option>
+        <option value="#fafafa">Gallery white</option>
+        <option value="#e9e9e6">Silent grey</option>
+      </select>
+    </label>
+    <label>
+      Pairing
+      <select name="pair">
+        <option value="book">Times + Ming</option>
+        <option value="modern">Inter + Gothic</option>
+        <option value="mixed">Bodoni + Gothic</option>
+      </select>
+    </label>
+    <label>
+      Margin
+      <input type="range" name="space" min="4" max="16" value="9" />
+      <output>9%</output>
+    </label>
+    <button type="reset">Reset</button>
+  </form>
+  <article data-pair="book">
+    <header class="mono">
+      <span>TR1GRAPHY</span>
+      <span>Plate 03　/　05</span>
+    </header>
+    <div class="sheet">
+      <div class="titles">
+        <span class="glyph">Aa</span>
+        <h1 lang="zh-Hant">愛惜翻閱。</h1>
+        <p>An Archive of Details</p>
+      </div>
+      <figure>
+        <Print photo={plates[2]} />
+        <figcaption>
+          <span class="mono">Fig. 03</span> Window light　
+          <span lang="zh-Hant">窗光</span>
+        </figcaption>
+      </figure>
+    </div>
+  </article>
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>(".settings")!;
+  const article = document.querySelector<HTMLElement>(".type-study article")!;
+  function update() {
+    const data = new FormData(form);
+    article.style.backgroundColor = String(data.get("paper"));
+    article.dataset.pair = String(data.get("pair"));
+    article.style.setProperty("--space", data.get("space") + "%");
+    form.querySelector("output")!.value = data.get("space") + "%";
+  }
+  form.oninput = update;
+  form.onreset = () => requestAnimationFrame(update);
+  update();
+</script>
+<style>
+  .settings,
+  .settings label,
+  header,
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .settings {
+    gap: 3vw;
+    padding: 10px 3vw;
+    justify-content: center;
+    background: #eeede8;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  select,
+  input,
+  button {
+    min-height: 36px;
+  }
+  input {
+    accent-color: var(--ink);
+    max-width: 18vw;
+  }
+  select {
+    border-bottom: 1px solid #888;
+  }
+  button {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  article {
+    padding: 5vh var(--space, 9%);
+    background: #f5f2eb;
+    color: #25241f;
+    min-height: calc(100svh - var(--bar) - 57px);
+    --latin: var(--serif);
+    --chinese: var(--zh);
+  }
+  :global(.clean) article {
+    min-height: 100svh;
+  }
+  article[data-pair="modern"],
+  article[data-pair="mixed"] {
+    --latin: var(--sans);
+    --chinese:
+      "PingFang TC", "Microsoft JhengHei", "Microsoft YaHei", sans-serif;
+  }
+  article[data-pair="mixed"] {
+    --latin: var(--display);
+  }
+  header {
+    justify-content: space-between;
+    border-bottom: 1px solid;
+    padding-bottom: 16px;
+  }
+  .sheet {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 7%;
+    margin: 5vh auto 0;
+    align-items: center;
+    container-type: inline-size;
+    max-width: 115svh;
+  }
+  .titles {
+    font-family: var(--latin);
+  }
+  .glyph {
+    font-size: 31cqw;
+    line-height: 1.05;
+    letter-spacing: -0.08em;
+    margin-left: -0.04em;
+  }
+  h1 {
+    font: normal 8.8cqw/1.5 var(--chinese);
+    letter-spacing: 0.09em;
+  }
+  p {
+    font-size: 4cqw;
+    letter-spacing: -0.05em;
+  }
+  figcaption {
+    font-size: 14px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  figcaption .mono {
+    margin-right: auto;
+  }
+  @media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    .settings {
+      flex-wrap: wrap;
+      gap: 2px 20px;
+      padding: 10px 4vw;
+    }
+    .settings label {
+      gap: 6px;
+      font-size: 12px;
+    }
+    .sheet {
+      display: block;
+      margin-top: 20px;
+    }
+    .glyph {
+      font-size: 53cqw;
+    }
+    h1 {
+      font-size: 17cqw;
+    }
+    p {
+      font-size: 8.5cqw;
+    }
+    figure {
+      margin: 10% 0 0 auto;
+      width: min(80%, 40svh);
+    }
+    figcaption {
+      gap: 6px;
+      font-size: 12px;
+    }
+    header {
+      font-size: 10px;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+const icons = {
+  arrow: "M4 20 19 5M5 5h14v14",
+  back: "M21 12H3m8-8-8 8 8 8",
+  next: "M3 12h18m-8-8 8 8-8 8",
+  close: "M4 4l16 16M4 20 20 4",
+  grid: "M2 2h8v8H2zM14 2h8v8h-8zM2 14h8v8H2zM14 14h8v8h-8z",
+  list: "M1 5h22M1 12h22M1 19h22",
+  expand: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+  replay: "M4 10a8 8 0 1 1 1 7M4 3v7h7",
+  play: "M6 3l15 9-15 9z",
+};
+interface Props {
+  name: keyof typeof icons;
+}
+const { name } = Astro.props;
+const solid = name === "play" || name === "grid";
+---
+
+<svg
+  aria-hidden="true"
+  viewBox="0 0 24 24"
+  width="20"
+  height="20"
+  stroke={solid ? "none" : "currentColor"}
+  stroke-width="1.7"
+  fill={solid ? "currentColor" : "none"}
+>
+  <path d={icons[name]} />
+</svg>

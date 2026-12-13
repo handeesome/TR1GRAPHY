@@ -1,0 +1,82 @@
+---
+import Sequence from "../components/Sequence.astro";
+---
+
+<section class="stage signature">
+  <h1>TR1GRAPHY</h1>
+  <p>
+    Photographer
+    <br />
+    &amp; Visual Storyteller
+  </p>
+  <Sequence start={4} />
+  <div class="mono">
+    Selected work
+    <br />
+    Vol. 01
+  </div>
+</section>
+<style>
+  .signature {
+    background: #171715;
+    color: #faf8ef;
+    padding: 2vw 4vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+  h1 {
+    font: 790 15.65vw/0.92 var(--sans);
+    letter-spacing: -0.058em;
+    transform: translateX(-0.025em);
+  }
+  p,
+  .mono {
+    position: absolute;
+    left: 4vw;
+  }
+  p {
+    bottom: 4vw;
+    font-size: 2vw;
+    font-weight: 480;
+    letter-spacing: -0.05em;
+  }
+  .mono {
+    top: 22vw;
+    color: #cfcac0;
+  }
+  .signature :global(.frames) {
+    width: min(42svh, 40vw);
+    margin: 2vw auto 1vw;
+  }
+  .signature :global(.stepper) {
+    position: absolute;
+    right: 4vw;
+    bottom: 4vw;
+  }
+  @media (max-width: 740px), (max-aspect-ratio: 4/5) {
+    .signature {
+      padding: 36px 0 24px;
+      justify-content: center;
+      gap: 28px;
+    }
+    p {
+      position: static;
+      font-size: 20px;
+      align-self: start;
+      margin-left: 6vw;
+    }
+    .mono {
+      display: none;
+    }
+    .signature :global(.frames) {
+      width: min(77vw, 44svh);
+    }
+    .signature :global(.stepper) {
+      position: static;
+      justify-content: center;
+      margin-top: 18px;
+    }
+  }
+</style>

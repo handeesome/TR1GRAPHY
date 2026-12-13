@@ -1,0 +1,368 @@
+---
+import Page from "../layouts/Page.astro";
+import Preview from "../components/Preview.astro";
+import Icon from "../components/Icon.astro";
+import { experiments, href } from "../data/experiments";
+const active = experiments.filter((e) => e.live.length);
+const planned = experiments.filter((e) => !e.live.length);
+---
+
+<Page>
+  <div class="shell">
+    <header>
+      <a class="brand" href="/">
+        <img src="/mark.svg" alt="" width="30" height="30" />
+        TR1GRAPHY
+      </a>
+      <span class="lab mono">Design Lab</span>
+      <nav>
+        <a href="#experiments">Index</a>
+        <button id="info" aria-haspopup="dialog">
+          About <Icon name="arrow" />
+        </button>
+      </nav>
+    </header>
+    <main>
+      <h1>
+        An Archive <i>of Possibilities.</i>
+      </h1>
+      <section id="experiments">
+        <div class="section-head">
+          <h2>
+            Experiments <sup>{String(active.length).padStart(2, "0")}</sup>
+          </h2>
+          <div role="group" aria-label="View">
+            <button aria-label="Grid view" aria-pressed="true">
+              <Icon name="grid" />
+            </button>
+            <button aria-label="List view" aria-pressed="false">
+              <Icon name="list" />
+            </button>
+          </div>
+        </div>
+        <div class="catalogue">
+          {active.map((e) => (
+            <a class="entry" href={href(e.live[0])}>
+              <Preview id={e.id} />
+              <div class="label">
+                <span class="num mono">{e.id}</span>
+                <h3>{e.title}</h3>
+                <Icon name="arrow" />
+              </div>
+              <p class="mono">
+                {String(e.live.length).padStart(2, "0")}{" "}
+                {e.live.length === 1 ? "variant" : "variants"}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section class="planned">
+        <h2>
+          Planned <sup>{String(planned.length).padStart(2, "0")}</sup>
+        </h2>
+        {planned.map((e) => (
+          <div class="row">
+            <span class="mono">{e.id}</span>
+            <h3>{e.title}</h3>
+            <span class="mono">Planned</span>
+          </div>
+        ))}
+      </section>
+    </main>
+    <footer class="mono">
+      TR1GRAPHY　/　Design Lab <span>Vol. 01</span>
+    </footer>
+  </div>
+  <dialog aria-labelledby="about">
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+    <span class="mono">TR1GRAPHY　/　01</span>
+    <h2 id="about">About the Lab</h2>
+    <p>
+      A working catalogue of experiments in photography, type and motion. Each
+      study asks how the same photographs read in a different setting.
+    </p>
+    <p>
+      Use the variant controls to compare compositions. Select Preview to hide
+      the lab tools and press Escape to bring them back.
+    </p>
+  </dialog>
+</Page>
+<script>
+  document
+    .querySelector("#info")!
+    .addEventListener("click", () =>
+      document.querySelector("dialog")!.showModal(),
+    );
+  const controls =
+    document.querySelectorAll<HTMLButtonElement>("[aria-pressed]");
+  controls.forEach(
+    (button, i) =>
+      (button.onclick = () => {
+        controls.forEach((b) =>
+          b.setAttribute("aria-pressed", String(button === b)),
+        );
+        document.querySelector(".catalogue")!.classList.toggle("list", i === 1);
+      }),
+  );
+</script>
+<style>
+  .shell {
+    max-width: 1900px;
+    margin: auto;
+    padding: 0 var(--gutter);
+  }
+  header,
+  nav,
+  nav button,
+  .section-head,
+  .section-head div,
+  .label,
+  .row,
+  footer {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    height: clamp(78px, 6.8vw, 112px);
+    border-bottom: 1px solid var(--line);
+  }
+  .lab {
+    border-left: 1px solid #aaa99f;
+    margin-left: 20px;
+    padding-left: 20px;
+    letter-spacing: 0.1em;
+    font-size: 13px;
+  }
+  nav {
+    margin-left: auto;
+    gap: 36px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+  }
+  nav a:before {
+    content: "";
+    display: inline-block;
+    background: var(--red);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 9px;
+    vertical-align: 2px;
+  }
+  nav button {
+    gap: 5px;
+    min-height: 44px;
+  }
+  nav button :global(svg) {
+    width: 16px;
+  }
+  h1 {
+    font: normal min(7.7vw, 147px)/1.07 var(--serif);
+    letter-spacing: -0.062em;
+    margin: clamp(52px, 5.3vw, 102px) 0 clamp(66px, 6.1vw, 120px) -0.035em;
+  }
+  h1 {
+    word-spacing: 0.055em;
+  }
+  h1 i {
+    letter-spacing: -0.05em;
+  }
+  h2 {
+    font-size: clamp(21px, 1.65vw, 31px);
+    letter-spacing: -0.05em;
+    font-weight: 540;
+  }
+  sup {
+    font: 12px var(--mono);
+    letter-spacing: 0;
+    color: var(--red);
+    margin-left: 4px;
+  }
+  .section-head {
+    justify-content: space-between;
+    margin: 0 0 17px;
+  }
+  .section-head div {
+    gap: 2px;
+    margin-right: -9px;
+  }
+  .section-head button {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    color: #787870;
+  }
+  .section-head button[aria-pressed="true"] {
+    color: #161615;
+  }
+  .catalogue {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(18px, 2vw, 40px);
+  }
+  .label {
+    gap: 14px;
+    margin-top: 19px;
+  }
+  .num {
+    font-size: 14px;
+    color: var(--red);
+  }
+  h3 {
+    font-size: clamp(17px, 1.49vw, 28px);
+    letter-spacing: -0.045em;
+    font-weight: 520;
+  }
+  .label :global(svg) {
+    margin-left: auto;
+    flex-shrink: 0;
+    width: 1.55vw;
+    min-width: 17px;
+    transition: transform 0.25s;
+  }
+  .entry:hover .label :global(svg) {
+    transform: translate(2px, -2px);
+    color: var(--red);
+  }
+  .entry p {
+    margin: 9px 0 0 33px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .catalogue.list {
+    display: block;
+  }
+  .list .entry {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding: 14px 0;
+  }
+  .list .label {
+    display: contents;
+  }
+  .list :global(.art) {
+    width: 100px;
+    flex-shrink: 0;
+  }
+  .list p {
+    order: 1;
+    margin: 0 0 0 auto;
+  }
+  .list :global(.label svg) {
+    order: 2;
+    margin-left: 0;
+  }
+  .planned {
+    margin: clamp(60px, 6vw, 116px) 0 100px;
+  }
+  .planned h2 {
+    margin-bottom: 24px;
+  }
+  .row,
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 22px 0;
+    color: var(--muted);
+    gap: 32px;
+  }
+  .row span:last-child,
+  footer span {
+    margin-left: auto;
+  }
+  .row h3 {
+    font-weight: 440;
+  }
+  footer {
+    padding-bottom: 44px;
+  }
+  @media (max-width: 1000px) {
+    .label {
+      gap: 8px;
+    }
+    .entry p {
+      margin-left: 26px;
+    }
+    .label h3 {
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 800px) {
+    .catalogue {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 42px;
+    }
+    h1 {
+      font-size: 8.65vw;
+    }
+  }
+  @media (max-width: 600px) {
+    header {
+      height: 72px;
+    }
+    .lab {
+      font-size: 10px;
+      margin-left: 10px;
+      padding-left: 10px;
+    }
+    .brand {
+      font-size: 17px;
+    }
+    nav {
+      font-size: 14px;
+    }
+    nav a {
+      display: none;
+    }
+    h1 {
+      font-size: 14.2vw;
+      line-height: 1.01;
+      margin: 54px 0 48px;
+    }
+    h1 i {
+      display: block;
+    }
+    .catalogue {
+      grid-template-columns: 1fr;
+    }
+    .label {
+      margin-top: 14px;
+      gap: 12px;
+    }
+    .label h3 {
+      font-size: 20px;
+    }
+    .entry p {
+      margin: 7px 0 0 30px;
+    }
+    .section-head {
+      margin-bottom: 12px;
+    }
+    .row {
+      gap: 12px;
+    }
+    .row span:last-child {
+      font-size: 10px;
+    }
+    .list .entry {
+      gap: 10px;
+    }
+    .list :global(.art) {
+      width: 64px;
+    }
+    .list h3 {
+      font-size: 16px;
+    }
+    .list p {
+      display: none;
+    }
+  }
+</style>

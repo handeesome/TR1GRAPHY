@@ -1,0 +1,229 @@
+---
+import Print from "./Print.astro";
+import Icon from "./Icon.astro";
+import { plates } from "../data/collection";
+const { id } = Astro.props;
+---
+
+<div class="art" aria-hidden="true">
+  {id === "01" && (
+    <div class="mini">
+      <div class="mini-head">
+        TR1GRAPHY <span>Index　　Info</span>
+      </div>
+      <div class="horse">
+        <Print photo={plates[0]} sizes="240px" decorative />
+      </div>
+      <div class="mini-title">
+        An Archive
+        <br />
+        <i>of Details</i>
+      </div>
+      <div class="mini-foot">01　—　05</div>
+    </div>
+  )}
+  {id === "02" && (
+    <div class="still">
+      <div class="cover">
+        <span>TR1GRAPHY</span>
+        <Print photo={plates[1]} sizes="220px" decorative />
+        <small>An Archive of Details</small>
+      </div>
+      <div class="play">
+        <Icon name="play" />
+      </div>
+    </div>
+  )}
+  {id === "07" && (
+    <div class="type">
+      <div class="sample">
+        <span>Aa</span>
+        <i>01</i>
+      </div>
+      <div class="tc" lang="zh-Hant">
+        愛惜翻閱。
+      </div>
+      <div class="font-tag">LATIN &nbsp; / &nbsp; 繁體中文</div>
+    </div>
+  )}
+</div>
+<style>
+  .art {
+    aspect-ratio: 1.28;
+    overflow: hidden;
+    position: relative;
+    container-type: inline-size;
+    background: #e9e7df;
+  }
+  .art > div {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.6s cubic-bezier(0.22, 0.7, 0.3, 1);
+  }
+  @media (hover: hover) {
+    a:hover .art > div {
+      transform: scale(1.03);
+    }
+  }
+  .mini {
+    background: #eae8df;
+  }
+  .mini-head,
+  .mini-foot {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: 9%;
+    font-size: 3.2cqw;
+    font-weight: 780;
+    letter-spacing: -0.07em;
+  }
+  .mini-head span {
+    float: right;
+    font: 2cqw var(--sans);
+    letter-spacing: 0;
+  }
+  .horse {
+    position: absolute;
+    right: 7%;
+    bottom: 10%;
+    width: 39%;
+  }
+  .mini-title {
+    position: absolute;
+    top: 34%;
+    left: 6.5%;
+    font: 9.9cqw/0.94 var(--serif);
+    letter-spacing: -0.065em;
+  }
+  .mini-title {
+    word-spacing: 0.05em;
+  }
+  .mini-title i {
+    letter-spacing: -0.055em;
+  }
+  .mini-foot {
+    top: auto;
+    bottom: 10%;
+    font: 2cqw var(--mono);
+  }
+  .still {
+    background: #bcb6aa;
+    display: grid;
+    place-items: center;
+  }
+  .cover {
+    width: 44%;
+    aspect-ratio: 0.724;
+    background: #232421;
+    color: #f2ecda;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6% 0 5% 2%;
+    flex-direction: column;
+    position: relative;
+    box-shadow:
+      1px 2px 0 #222,
+      2px 3px 0 #807c71,
+      3px 5px 0 #171813,
+      4px 7px 7px #100e0975,
+      10px 16px 21px #100e0945;
+  }
+  .cover:before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 9%;
+    background: linear-gradient(
+      90deg,
+      #0009,
+      #ffffff12 32%,
+      #0009 57%,
+      transparent
+    );
+  }
+  .cover:after,
+  .still:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url(/grain.svg);
+    opacity: 0.14;
+    pointer-events: none;
+  }
+  .cover span {
+    font: 4.3cqw var(--serif);
+    letter-spacing: -0.025em;
+  }
+  .cover small {
+    font: italic 2.35cqw var(--serif);
+  }
+  .cover :global(img) {
+    width: 59%;
+  }
+  .play {
+    position: absolute;
+    bottom: 6%;
+    right: 5%;
+    color: white;
+    border: 1px solid #fffe;
+    border-radius: 50%;
+    width: 10%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background: #201c181f;
+  }
+  .play :global(svg) {
+    width: 43%;
+  }
+  .type {
+    background: #e6e5df;
+    text-align: center;
+    padding-top: 11%;
+  }
+  .sample {
+    position: relative;
+    width: 100%;
+    height: 37cqw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-block: 1px solid #acaaa1;
+  }
+  .sample:before,
+  .sample:after {
+    position: absolute;
+    content: "";
+    border-left: 1px solid #acaaa1;
+    top: -8cqw;
+    bottom: -8cqw;
+    left: 18%;
+  }
+  .sample:after {
+    left: 82%;
+  }
+  .sample span {
+    font: 53cqw/1 var(--serif);
+    letter-spacing: -0.07em;
+    transform: translate(-0.04em, -0.043em);
+  }
+  .sample i {
+    color: var(--red);
+    position: absolute;
+    left: 85%;
+    top: 4%;
+    font: 2.5cqw var(--mono);
+  }
+  .tc {
+    font: 6cqw var(--zh);
+    letter-spacing: 0.16em;
+    margin: 5.5% auto 3%;
+    padding-left: 0.5em;
+  }
+  .font-tag {
+    font: 2.15cqw var(--mono);
+    letter-spacing: 0.1em;
+  }
+</style>

@@ -1,0 +1,123 @@
+---
+import Page from "../../layouts/Page.astro";
+import Icon from "../../components/Icon.astro";
+import Book from "../../experiments/Book.astro";
+import Spread from "../../experiments/Spread.astro";
+import Signature from "../../experiments/Signature.astro";
+import Invitation from "../../experiments/Invitation.astro";
+import Type from "../../experiments/Type.astro";
+import { experiments, href } from "../../data/experiments";
+import "../../styles/lab.css";
+export function getStaticPaths() {
+  return experiments.flatMap((entry) =>
+    entry.live.map((variant) => ({
+      params: { id: variant.id.toLowerCase() },
+      props: { entry, variant },
+    })),
+  );
+}
+const { entry, variant } = Astro.props;
+const views = {
+  book: Book,
+  spread: Spread,
+  signature: Signature,
+  invitation: Invitation,
+  type: Type,
+};
+const Study = views[variant.view!];
+const opening = variant.id === "O01";
+---
+
+<Page title={variant.id + " · " + variant.title}>
+  <header class="toolbar">
+    <a href="/" class="return" aria-label="Design Lab index">
+      <Icon name="back" /> <span>Design Lab</span>
+    </a>
+    <div class="current">{variant.title}</div>
+    {entry.live.length > 1 && (
+      <nav aria-label="Variations">
+        {entry.live.map((v) => (
+          <a
+            class="mono"
+            href={href(v)}
+            title={v.title}
+            aria-current={v === variant ? "page" : undefined}
+          >
+            {v.id}
+          </a>
+        ))}
+      </nav>
+    )}
+    {opening && (
+      <div class="motion">
+        <select aria-label="Opening duration">
+          <option value="900">0.9 s</option>
+          <option value="1800" selected>
+            1.8 s
+          </option>
+          <option value="3000">3 s</option>
+        </select>
+        <button id="replay">
+          <Icon name="replay" /> Replay
+        </button>
+      </div>
+    )}
+    <div class="tools">
+      <button id="notes" aria-haspopup="dialog">
+        Notes
+      </button>
+      <button id="preview">
+        <Icon name="expand" /> Preview
+      </button>
+    </div>
+  </header>
+  <button id="restore" aria-label="Exit preview" title="Exit preview (Esc)">
+    <Icon name="close" />
+  </button>
+  <main>
+    <Study opening={opening} />
+  </main>
+  <dialog aria-labelledby="note-title">
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+    <span class="mono">
+      {variant.id}　/　{entry.title}
+    </span>
+    <h2 id="note-title">{variant.title}</h2>
+    <p>{variant.note}</p>
+    <p>
+      Preview hides lab controls. Press Escape or use the upper-right corner to
+      return.
+    </p>
+  </dialog>
+</Page>
+<script>
+  import { setupOpening } from "../../utils/opening";
+  const preview = document.querySelector<HTMLButtonElement>("#preview")!;
+  const restore = document.querySelector<HTMLButtonElement>("#restore")!;
+  const dialog = document.querySelector("dialog")!;
+  const setClean = (clean: boolean) => {
+    document.body.classList.toggle("clean", clean);
+    if (clean) {
+      document.querySelector("main")!.setAttribute("tabindex", "-1");
+      document.querySelector("main")!.focus({ preventScroll: true });
+    } else preview.focus({ preventScroll: true });
+  };
+  preview.onclick = () => setClean(true);
+  restore.onclick = () => setClean(false);
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      !dialog.open &&
+      document.body.classList.contains("clean")
+    )
+      setClean(false);
+  });
+  document
+    .querySelector("#notes")!
+    .addEventListener("click", () => dialog.showModal());
+  if (document.querySelector("#replay")) setupOpening();
+</script>
