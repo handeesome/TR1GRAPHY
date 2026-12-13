@@ -5,6 +5,9 @@ import { series } from "../data/series";
 import { existsSync } from "node:fs";
 import approved from "../data/public-photos.json";
 const local = import.meta.env.DEV && existsSync(".local/sources.json");
+const photos = series.flatMap((project) => project.photos);
+const count = photos.filter((photo) => Object.hasOwn(approved, photo.id)).length;
+const summary = `${series.length} series / ${photos.length} frames`;
 ---
 
 <Studio
@@ -12,10 +15,10 @@ const local = import.meta.env.DEV && existsSync(".local/sources.json");
   section="/photography/"
   subtitle={
     local
-      ? "Local proofs · 8 series / 72 frames in post order. Publication pending."
-      : "8 series / 72 frames · " +
-        Object.keys(approved).length +
-        " approved. Other images are placeholders."
+      ? "Local proofs · " + summary
+      : count === photos.length
+        ? summary
+        : summary + " · " + count + " available. Other images are placeholders."
   }
 >
   <a href="/themes/t03/index/" slot="actions" class="under">

@@ -7,7 +7,8 @@
 | Approved | 用户指定先体验六个方向，重点比较摄影誌、展览识别与目录。八组作品标题和日期作为共享数据。 |
 | Implemented for evaluation | 六个可浏览站点、三版配色、同源双栏比较、研究和元素库、浏览器本地收藏与 JSON 导出。旧实验保留。 |
 | Proposed | 第一期以 Sacred Loop!! 做封面，首间展厅展示執手眷顧。，目录用接触印样。封面、色彩和短记均未定稿。 |
-| Deferred | 新版推送和 Netlify 发布、逐图公开许可、最终作品集、跨设备偏好同步。 |
+| Approved | 用户允许将当前 P01 至 P08 各 9 张去元数据 WebP 提交至 GitHub main，供 Netlify 公开发布。本次共 72 张，不包含旧实验的五张样片。 |
+| Deferred | 最终作品集、跨设备偏好同步。 |
 
 2026-12-13 · Milestone 01
 

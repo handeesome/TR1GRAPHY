@@ -11,7 +11,7 @@
 
 ## 已有 Netlify 站点
 
-GitHub 仓库 `handeesome/TR1GRAPHY` 的 main 可能关联自动发布。[netlify.toml](netlify.toml) 已指定 Node 24、构建命令 `npm run build` 和发布目录 `dist`。本轮改版保留在本地 design-showroom 分支。发布前需确认部署授权、公开清单和静态产物。当前批准清单为空。
+GitHub 仓库 `handeesome/TR1GRAPHY` 使用 main 作为发布分支。[netlify.toml](netlify.toml) 已指定 Node 24、构建命令 `npm run build` 和发布目录 `dist`。Showroom 的 8 组 72 张公开 WebP 位于 `public/approved/`，构建时逐一核对 `src/data/public-photos.json` 中的 SHA-256。无需上传本机归档或原图。
 
 ## 本机启动
 
@@ -41,7 +41,7 @@ npm run dev
 1. 保留原文件。把选定 JPEG 放在 references/photography/ 内，禁止直接放入 public/。只选择可用于本机评审的作品。
 2. 编辑已忽略的 .local/selection.json，以两位板号映射到单个文件名，如 `{"01":"example.jpg"}`。缺少整个清单时使用 SVG 占位。当前样本为 3:4 竖幅。
 3. 在 src/data/collection.ts 同步调整宽高、替代文字与顺序。保持板号连续。修改后重启开发服务，复查图文关系及截图。正式作品信息、版权和展示范围须单独确认。
-4. 默认 build 只使用占位图。原片、导出包、本地映射、截图和构建目录均不纳入 Git。不要把开发服务器转发到公网。
+4. 旧实验的五张样片在生产构建中仍使用占位图。原片、导出包、本地映射、截图和构建目录均不纳入 Git。不要把开发服务器转发到公网。
 
 ## 开发检查
 
