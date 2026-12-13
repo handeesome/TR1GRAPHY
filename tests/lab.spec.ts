@@ -109,11 +109,13 @@ test("Catalogue and controls", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.locator(".entry").first().click();
   await expect(page).toHaveURL(/h01\/$/);
+  await page.waitForLoadState("domcontentloaded");
   await page.getByLabel("Next photograph").click();
   await expect(page.locator(".stepper b")).toHaveText("02");
   await page.getByLabel("Previous photograph").click();
   await page.getByText("H04", { exact: true }).click();
   await expect(page).toHaveURL(/h04\/$/);
+  await page.waitForLoadState("domcontentloaded");
   await page.locator("#notes").click();
   await expect(page.locator("dialog")).toBeVisible();
   await page.keyboard.press("Escape");

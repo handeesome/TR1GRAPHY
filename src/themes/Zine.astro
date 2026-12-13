@@ -172,6 +172,8 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
     gap: 3vw;
   }
   nav {
+    position: relative;
+    z-index: 2;
     height: 56px;
     border-bottom: 2px solid;
   }
@@ -279,7 +281,7 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
     border-top: 2px solid;
     height: 7%;
     min-height: 42px;
-    padding-right: 110px;
+    padding-right: min(308px, 32vw);
   }
   .caption span:last-child {
     margin-left: auto;
@@ -469,11 +471,24 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
     background: var(--acid);
   }
   @media (min-aspect-ratio: 17/10) and (min-width: 661px) {
-    .poster {
-      min-height: 56vw;
+    .poster h1 {
+      transform: scaleY(0.94);
     }
     .assemble {
-      width: 80vw;
+      width: min(80vw, 132svh);
+      top: 26%;
+      bottom: 14%;
+    }
+    .strip {
+      font-size: min(6.8vw, 10.4svh);
+      top: 55%;
+    }
+    .read {
+      font-size: clamp(16px, 3svh, 22px);
+      right: -10%;
+    }
+    .caption {
+      padding-right: 292px;
     }
   }
   @media (max-aspect-ratio: 6/5) {

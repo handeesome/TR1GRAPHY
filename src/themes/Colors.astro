@@ -7,7 +7,7 @@ interface Props {
   embedded?: boolean;
 }
 const { mode, embedded = false } = Astro.props;
-const initial = [3, 3, 0, 2][mode];
+const initial = [3, 3, 0, 2, 3][mode];
 const headings = [
   ["360D", "Festival"],
   ["愛惜", "翻閱。"],
@@ -19,6 +19,9 @@ const headings = [
   ["大地", "掌紋。"],
 ];
 const first = series[initial];
+// Library numbers are one-based, including the two landscape echoes.
+const echoes = [4, 1, 6, 7, 2, 4, 5, 8];
+const endings = [9, 8, 9, 9, 9, 9, 9, 6];
 ---
 
 <section
@@ -39,7 +42,7 @@ const first = series[initial];
         class:list={["room", p.id, { han: /[\u4e00-\u9fff]/.test(p.title) }]}
       >
         <div class="visual">
-          <svg
+          {mode !== 4 && <svg
             class="emblem"
             viewBox="0 0 500 500"
             fill="none"
@@ -111,7 +114,7 @@ const first = series[initial];
                   transform={`rotate(${j * 4 - 22} 250 250)`}
                 />
               ))}
-          </svg>
+          </svg>}
           <div class="main-print">
             <Photo
               photo={p.cover}
@@ -119,17 +122,17 @@ const first = series[initial];
               sizes="(max-width: 740px) 68vw, 40vw"
             />
           </div>
-          {(mode === 3 || [0, 1, 2, 4, 6, 7].includes(i)) && (
+          {(mode >= 3 || [0, 1, 2, 4, 6, 7].includes(i)) && (
             <div class="echo">
               <Photo
-                photo={p.photos[[3, 0, 5, 6, 1, 3, 4, 7][i]]}
+                photo={p.photos[echoes[i] - 1]}
                 sizes="22vw"
               />
             </div>
           )}
-          {mode === 3 && (
+          {mode >= 3 && (
             <div class="third">
-              <Photo photo={p.photos[8]} sizes="23vw" />
+              <Photo photo={p.photos[mode === 4 ? endings[i] - 1 : 8]} sizes="23vw" />
             </div>
           )}
         </div>
@@ -141,7 +144,7 @@ const first = series[initial];
             lang={/[\u4e00-\u9fff]/.test(p.title) ? "zh-Hant" : "en"}
             aria-label={p.title}
           >
-            {headings[i].map((part) => (
+            {(mode === 4 && p.id === "P06" ? ["Todoo® Card", "E-Instant", "Film"] : headings[i]).map((part) => (
               <span>{part}</span>
             ))}
           </h1>
@@ -162,6 +165,7 @@ const first = series[initial];
       </article>
     ))}
   </div>
+  <div data-error role="status"></div>
   <div class="rail">
     <div class="palette" role="group" aria-label="Select exhibition">
       {series.map((p, i) => (
@@ -208,10 +212,82 @@ const first = series[initial];
         animation.play();
       }
     };
-    function show(next: number, update = true) {
-      current = (next + rooms.length) % rooms.length;
+    // Keep the current label, destination and photograph together until decoding finishes.
+    let requested = current;
+    let revision = 0;
+    const poster = root.classList.contains("mode4");
+    const stage = root.querySelector<HTMLElement>(".displays")!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    async function show(next: number, update = true) {
+      const tick = ++revision;
+      requested = (next + rooms.length) % rooms.length;
+      if (requested === current) return;
+      const selected = rooms[requested];
+      if (poster || root.classList.contains("embedded")) {
+        const images = [
+          ...selected.querySelectorAll<HTMLImageElement>(
+            poster ? "img" : ".main-print img",
+          ),
+        ];
+        try {
+          await Promise.all(
+            images.map(async (image) => {
+              image.loading = "eager";
+              await image.decode();
+            }),
+          );
+        } catch {
+          if (tick === revision) {
+            requested = current;
+            root.querySelector("[data-error]")!.textContent =
+              "Image unavailable. Select again to retry.";
+          }
+          return;
+        }
+        if (tick !== revision) return;
+        root.querySelector("[data-error]")!.textContent = "";
+        // Never interpolate through grey-on-grey when the foreground reverses.
+        if (poster)
+          root.classList.toggle(
+            "reverse",
+            selected.dataset.ink !== rooms[current].dataset.ink,
+          );
+        if (poster && !reduced.matches) {
+          const hero =
+            rooms[current].querySelector<HTMLImageElement>(".main-print img")!;
+          const rect = hero.getBoundingClientRect();
+          const box = stage.getBoundingClientRect();
+          stage.querySelector(".outgoing")?.remove();
+          // Reveal the decoded print without blending faces or stretching either frame.
+          const copy = hero.cloneNode(false) as HTMLImageElement;
+          copy.removeAttribute("data-frame");
+          copy.alt = "";
+          copy.className = "outgoing";
+          Object.assign(copy.style, {
+            position: "absolute",
+            pointerEvents: "none",
+            zIndex: "2",
+            left: rect.left - box.left + "px",
+            top: rect.top - box.top + "px",
+            width: rect.width + "px",
+            height: rect.height + "px",
+          });
+          stage.append(copy);
+          copy.animate(
+            [
+              { clipPath: "inset(0 0% 0 0)" },
+              { clipPath: "inset(0 100% 0 0)" },
+            ],
+            {
+              duration: 410,
+              easing: "cubic-bezier(.4,0,.2,1)",
+              fill: "forwards",
+            },
+          ).onfinish = () => copy.remove();
+        }
+      }
+      current = requested;
       root.dataset.active = String(current);
-      const selected = rooms[current];
       root.style.setProperty("--wall", selected.dataset.bg!);
       root.style.setProperty("--text", selected.dataset.ink!);
       rooms.forEach((el, i) => {
@@ -235,7 +311,7 @@ const first = series[initial];
     root
       .querySelectorAll<HTMLButtonElement>("[data-step]")
       .forEach(
-        (b) => (b.onclick = () => show(current + Number(b.dataset.step))),
+        (b) => (b.onclick = () => show(requested + Number(b.dataset.step))),
       );
     root.querySelector("[data-replay]")?.addEventListener("click", replay);
     document.addEventListener("keydown", (e) => {
@@ -251,9 +327,9 @@ const first = series[initial];
         return;
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
-      show(current + (e.key === "ArrowLeft" ? -1 : 1));
+      show(requested + (e.key === "ArrowLeft" ? -1 : 1));
       if (choices.includes(document.activeElement as HTMLButtonElement))
-        choices[current].focus({ preventScroll: true });
+        choices[requested].focus({ preventScroll: true });
     });
   }
 </script>
@@ -873,6 +949,340 @@ const first = series[initial];
     }
     .mode2 .han .panel h1 span {
       display: inline;
+    }
+  }
+  /* Keep a free corner for the host overlay, also inside previews. */
+  .palette button {
+    min-width: 44px;
+  }
+  .steps {
+    margin-right: 246px;
+    gap: 10px;
+  }
+  .rail {
+    padding-bottom: calc(2svh + env(safe-area-inset-bottom));
+  }
+  @media (max-width: 1150px), (max-aspect-ratio: 4/5) {
+    .rail {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      padding-block: 8px calc(66px + env(safe-area-inset-bottom));
+    }
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(44px, 1fr));
+      gap: 0;
+    }
+    .palette button span {
+      width: 100%;
+    }
+    .steps {
+      justify-content: center;
+      margin: 0;
+    }
+  }
+  @media (max-width: 400px) {
+    .rail {
+      margin-inline: max(4px, (100vw - 352px) / 2);
+    }
+  }
+  @media (max-width: 359px) {
+    .rail {
+      margin-inline: var(--inset);
+    }
+    .palette {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  /* PCS-04. The wall, label and palette keep their axes while prints shift. */
+  .mode4 {
+    --inset: 4vw;
+    --gutter: clamp(16px, 1.45vw, 24px);
+  }
+  .mode4 .displays {
+    padding-block: 2svh;
+  }
+  .mode4 .room {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gutter);
+  }
+  .mode4 .visual {
+    --echo: 0.64;
+    --end: 0.36;
+    --print: min(28.3vw, 43svh);
+    grid-column: 1/9;
+    order: 0;
+    width: auto;
+    height: calc(var(--print) * 4 / 3);
+    aspect-ratio: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--gutter);
+  }
+  .mode4 .visual .main-print,
+  .mode4 .visual .echo,
+  .mode4 .visual .third {
+    position: static;
+    margin: 0;
+    border: 0;
+    width: var(--print);
+    animation: none;
+  }
+  .mode4 .visual .echo {
+    width: calc(var(--print) * var(--echo));
+    align-self: flex-end;
+  }
+  .mode4 .visual .third {
+    width: calc(var(--print) * var(--end));
+  }
+  .mode4 .room .panel {
+    grid-column: 9/-1;
+    width: 100%;
+    animation: none;
+  }
+  .mode4 .tag,
+  .mode4 .date {
+    font-size: clamp(11px, 0.94vw, 16px);
+  }
+  .mode4 h1 {
+    font-size: min(7.5vw, 13svh);
+    margin-block: 3.8svh;
+  }
+  .mode4 .han h1 {
+    font-size: min(7.4vw, 14svh);
+    letter-spacing: 0.015em;
+    margin-left: -0.04em;
+  }
+  .mode4 .P04 h1 span + span {
+    padding-left: 0.38em;
+  }
+  .mode4 .P03 h1 {
+    font-size: min(8.15vw, 14svh);
+    line-height: 0.89;
+  }
+  .mode4 .P03 .visual {
+    gap: clamp(10px, 1vw, 16px);
+    --echo: 0.61;
+    --end: 0.38;
+  }
+  .mode4 .P03 .echo {
+    margin-bottom: 5%;
+  }
+  .mode4 .P03 .third {
+    margin-top: 9%;
+  }
+  .mode4 .enter {
+    margin-top: 4svh;
+    min-height: 44px;
+  }
+  @media (max-width: 740px), (max-aspect-ratio: 4/5) {
+    .mode4 .room {
+      display: flex;
+      gap: 4svh;
+    }
+    .mode4 .room .visual {
+      --print: min(53vw, 30svh);
+      display: grid;
+      grid-template-columns: var(--print) calc(var(--print) * 0.64);
+      grid-template-rows: minmax(0, 64fr) minmax(0, 36fr);
+      justify-items: start;
+      gap: 10px;
+      width: auto;
+      align-items: end;
+    }
+    .mode4 .visual .main-print {
+      grid-row: 1/3;
+      align-self: center;
+    }
+    .mode4 .room .visual .echo {
+      grid-row: 1;
+      grid-column: 2;
+      align-self: start;
+      margin: 0;
+      width: 97%;
+    }
+    .mode4 .room .visual .third {
+      grid-row: 2;
+      grid-column: 2;
+      align-self: end;
+      margin: 0;
+      width: 50%;
+    }
+    .mode4 .room .panel {
+      display: flex;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0;
+    }
+    .mode4 .room h1 {
+      font-size: min(12.2vw, 8svh);
+      margin-block: 1.7svh;
+    }
+    .mode4 .han h1 {
+      font-size: min(15vw, 9svh);
+    }
+    .mode4 .P04 h1 span + span {
+      padding-left: 0;
+    }
+    .mode4 .enter {
+      margin-top: 1.5svh;
+      font-size: 15px;
+    }
+  }
+  .mode4 .P04 .visual {
+    --end: 0.32;
+    --echo: 0.66;
+  }
+  .mode4 .P01 .echo {
+    align-self: center;
+  }
+  .mode4 .P01 .third {
+    align-self: flex-end;
+  }
+  .mode4 .P02 .visual {
+    --end: 0.34;
+    gap: 1.8vw;
+  }
+  .mode4 .P02 .echo {
+    margin-bottom: 7%;
+  }
+  .mode4 .P02 .third {
+    align-self: flex-end;
+    margin-bottom: 7%;
+  }
+  .mode4 .P05 .visual {
+    --echo: 0.58;
+    --end: 0.39;
+  }
+  .mode4 .P05 .echo {
+    align-self: flex-start;
+    margin-top: 5%;
+  }
+  .mode4 .P05 .third {
+    align-self: flex-end;
+  }
+  .mode4 .P05 h1 {
+    font-size: min(7.1vw, 12svh);
+  }
+  .mode4 .P06 h1 {
+    font-size: min(5.35vw, 10svh);
+    line-height: 1;
+  }
+  .mode4 .P06 .third {
+    align-self: center;
+  }
+  .mode4 .P07 h1 {
+    font-size: min(6.1vw, 10svh);
+    line-height: 1;
+  }
+  .mode4 .P07 .third {
+    margin-top: 6%;
+  }
+  .mode4 .P08 .visual {
+    display: grid;
+    width: 100%;
+    height: auto;
+    grid-template-columns: 1.66fr 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: var(--gutter);
+  }
+  .mode4 .P08 .visual .main-print {
+    grid-row: 1/3;
+    width: 100%;
+  }
+  .mode4 .P08 .visual .echo {
+    width: 100%;
+  }
+  .mode4 .P08 .visual .third {
+    width: 63%;
+    justify-self: start;
+  }
+  .mode4 .panel .date {
+    align-self: flex-start;
+  }
+  .mode4 {
+    transition: background-color 0.62s ease;
+  }
+  .mode4.reverse {
+    transition: none;
+  }
+  .displays {
+    position: relative;
+  }
+  .mode4 .room:not([hidden]) .echo,
+  .mode4 .room:not([hidden]) .third {
+    animation: arrive 0.53s cubic-bezier(0.2, 0.75, 0.2, 1) 0.06s both;
+  }
+  .mode4 .room:not([hidden]) .third {
+    animation-delay: 0.13s;
+  }
+  [data-error]:not(:empty) {
+    padding: 8px var(--inset);
+  }
+  @media (max-width: 740px), (max-aspect-ratio: 4/5) {
+    .mode4 .P04 .visual .third {
+      width: 47%;
+    }
+    .mode4 .P08 .visual {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1.7fr 1fr;
+      grid-template-rows: auto auto;
+    }
+    .mode4 .P08 .visual .echo {
+      width: 100%;
+    }
+    .mode4 .P08 .visual .third {
+      width: 63%;
+    }
+
+    .mode4 .P06 h1 span:first-child {
+      display: block;
+    }
+    .mode4 .P06 h1 span + span:before {
+      content: "";
+    }
+    .mode4 .P07 h1 {
+      font-size: 9.7vw;
+    }
+    .mode4 .P05 h1 {
+      font-size: 10.8vw;
+    }
+  }
+  /* One measured footprint keeps the controls stationary across formats. */
+  .rooms .room .enter {
+    min-height: 44px;
+  }
+  @media (min-aspect-ratio: 19/10) and (min-width: 1151px) {
+    .mode4 .visual {
+      --print: min(28vw, 46svh);
+      justify-content: center;
+    }
+  }
+  @media (max-width: 740px), (max-aspect-ratio: 4/5) {
+    .mode4 .room .panel {
+      min-height: max(194px, min(55vw, 245px));
+    }
+    .mode4 .panel h1 {
+      word-spacing: 0.08em;
+    }
+    .mode4 .P06 h1 {
+      font-size: min(9.3vw, 5svh);
+      margin-block: 1svh;
+    }
+    .mode4 .P06 h1 span:last-child {
+      margin-inline-start: 0.22em;
+    }
+    .mode4 .P08 .visual {
+      height: calc(var(--print) * 4 / 3);
+      align-content: center;
+    }
+    .mode4 .P08 .visual .main-print {
+      align-self: center;
     }
   }
   @media (prefers-reduced-motion: reduce) {

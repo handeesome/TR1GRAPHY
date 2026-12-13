@@ -29,7 +29,12 @@ const { p, i } = Astro.props;
     </nav>
     <Save id={p.id} />
   </header>
-  <Colors mode={i + 1} />
+  <Colors mode={i + 1}>
+    {i === 3 && <header class="poster-head">
+      <strong>TR1GRAPHY</strong>
+      <a href="/themes/t02/projects/">Programme ↗</a>
+    </header>}
+  </Colors>
 </Page>
 <script>
   document.querySelector(".pcs-bar nav")!.addEventListener("click", (event) => {
@@ -41,6 +46,35 @@ const { p, i } = Astro.props;
   });
 </script>
 <style>
+  .poster-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 4vw;
+    height: clamp(48px, 7svh, 84px);
+    border-bottom: 1px solid color-mix(in srgb, currentColor 54%, transparent);
+  }
+  .poster-head strong {
+    font: 760 clamp(17px, 1.55vw, 26px) var(--sans);
+    letter-spacing: -0.065em;
+  }
+  .poster-head a {
+    font: 12px var(--mono);
+    text-transform: uppercase;
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+  .pcs-bar a,
+  .pcs-bar :global(button) {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .pcs-bar nav a {
+    padding: 0 5px;
+  }
   .pcs-bar,
   nav {
     display: flex;
@@ -62,7 +96,7 @@ const { p, i } = Astro.props;
     color: white;
   }
   @media (max-width: 720px) {
-    strong {
+    .pcs-bar strong {
       display: none;
     }
     nav a {
@@ -74,6 +108,19 @@ const { p, i } = Astro.props;
     }
     .pcs-bar {
       font-size: 12px;
+    }
+  }
+  @media (max-width: 410px) {
+    .pcs-bar {
+      padding: 0 1vw;
+      gap: 0;
+    }
+    .pcs-bar nav a {
+      font-size: 10px;
+      padding: 0;
+    }
+    .pcs-bar nav {
+      gap: 0;
     }
   }
 </style>

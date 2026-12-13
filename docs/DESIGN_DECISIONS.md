@@ -1,5 +1,12 @@
 # 设计决策
 
+2026-12-13 · Round 03
+
+| 状态 | 记录 |
+| --- | --- |
+| Implemented for evaluation | 目录统一链接到 projects/。用 PCS-04 对照 T02 和 PCS-03，保留三者入口和 T02 的默认封面。[评审记录](ROUND_03.md) |
+| Deferred | 等待用户看过同片比较后选择封面。没有切换线上版本或调整托管账号。 |
+
 2026-12-13 · Design Showroom
 
 | 状态 | 记录 |

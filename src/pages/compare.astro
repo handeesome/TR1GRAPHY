@@ -70,7 +70,7 @@ import { series } from "../data/series";
     browser.addEventListener("load", () => {
       const active = browser.contentWindow?.location;
       if (active?.pathname.startsWith("/themes/"))
-        row.querySelector("a")!.href = active.href;
+        row.querySelector<HTMLAnchorElement>("a.go")!.href = active.href;
     });
   }
   const fields = [
@@ -85,7 +85,7 @@ import { series } from "../data/series";
       sel.value = initial;
     sel.onchange = refresh;
   });
-  function refresh() {
+  function refresh(event?: Event) {
     fields.forEach((s, i) => query.set(keys[i], s.value));
     history.replaceState(null, "", "?" + query);
     rows.forEach((row) => {
@@ -94,8 +94,17 @@ import { series } from "../data/series";
       row
         .querySelectorAll<HTMLElement>("[data-t]")
         .forEach((s) => (s.hidden = s.dataset.t !== id));
-      row.querySelector("iframe")!.src = address;
-      row.querySelector("a")!.href = address;
+      const iframe = row.querySelector("iframe")!;
+      if (
+        !event ||
+        event.target === project ||
+        event.target === row.querySelector("select")
+      ) {
+        if (iframe.getAttribute("src") !== address || event?.target === project)
+          iframe.src = address;
+        iframe.title = "Preview " + address;
+        row.querySelector<HTMLAnchorElement>("a.go")!.href = address;
+      }
       row
         .querySelector(".mini-site")!
         .classList.toggle("mobile", device.value === "mobile");

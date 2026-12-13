@@ -44,6 +44,7 @@ export const pcs = [
   "Exhibition Index",
   "Publication Covers",
   "Full-Screen Transition",
+  "Three-Print Poster",
 ].map((name, i) => ({
   id: "PCS-0" + (i + 1),
   name,
@@ -52,6 +53,7 @@ export const pcs = [
     "以色票切换展厅，比较标题和图片的位置。",
     "把系列当作封面，比较图形与书名的关系。",
     "重播进场动作，观察背景和图像的连续性。",
+    "用一张主图和两张细节构成展览海报。切到 PCS-03 对照同一系列。",
   ][i],
 }));
 export const legacy = experiments.flatMap((e) =>

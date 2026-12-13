@@ -21,6 +21,7 @@ const records = [
     "让一组摄影成为一期，给过刊单独入口。",
   ],
   [
+    // R03 expanded entry study and related poster references: docs/REFERENCE_RESEARCH.md
     "Roma Publications",
     "Roma Publications",
     "Publishing",

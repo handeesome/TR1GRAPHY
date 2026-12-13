@@ -12,9 +12,9 @@ import Save from "../../../components/Save.astro";
 import Viewer from "../../../components/Viewer.astro";
 export function getStaticPaths() {
   return themes.flatMap((theme, i) =>
-    [undefined, "index", "about", ...series.map((p) => p.id)].map((view) => ({
+    [undefined, "projects", "index", "about", ...series.map((p) => p.id)].map((view) => ({
       params: { theme: theme.id, view },
-      props: { i, view: view ?? "home" },
+      props: { i, view: view === "projects" ? "index" : view ?? "home" },
     })),
   );
 }
@@ -66,8 +66,8 @@ const current = series.find((p) => p.id === view);
   }
   .escape {
     position: fixed;
-    bottom: 12px;
-    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
     z-index: 99;
     background: #fcfbf3;
     color: #222;
@@ -78,8 +78,15 @@ const current = series.find((p) => p.id === view);
   }
   summary {
     cursor: pointer;
-    padding: 9px 13px;
+    padding: 13px;
+    min-height: 44px;
     list-style: none;
+  }
+  @media (min-width: 961px) {
+    .escape {
+      left: auto;
+      right: 204px;
+    }
   }
   .escape[open] {
     width: min(300px, 94vw);

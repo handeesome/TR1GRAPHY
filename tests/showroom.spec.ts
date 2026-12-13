@@ -204,3 +204,114 @@ test("All theme routes, source order and private originals", async ({
         expect((await r.body()).includes(Buffer.from("EXIF"))).toBe(false);
       }
 });
+
+test("Theme navigation and Compare open real project registers", async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  for (const { id } of themes) {
+    const path = "/themes/" + id + "/projects/";
+    await page.goto(url(id));
+    await page
+      .locator('a[href="' + path + '"]')
+      .first()
+      .click();
+    await expect(page).toHaveURL(path);
+    await page.reload();
+    for (const project of series) {
+      await expect(
+        page.locator('a[href="' + url(id, project.id) + '"]').first(),
+      ).toBeVisible();
+    }
+    await page
+      .locator('a[href="' + url(id, "P03") + '"]')
+      .first()
+      .click();
+    await expect(page).toHaveURL(url(id, "P03"));
+    await page.goBack();
+    await expect(page).toHaveURL(path);
+  }
+  await page.goto("/compare/");
+  await page.selectOption("#project", "index");
+  for (let i = 0; i < themes.length; i += 2) {
+    await page.getByLabel("Left theme").selectOption(themes[i].id);
+    await page.getByLabel("Right theme").selectOption(themes[i + 1].id);
+    for (const j of [0, 1]) {
+      const id = themes[i + j].id;
+      const frame = page.locator("article iframe").nth(j);
+      await expect(frame).toHaveAttribute(
+        "src",
+        "/themes/" + id + "/projects/",
+      );
+      await expect(
+        frame
+          .contentFrame()
+          .locator('a[href$="/projects/"][aria-current]')
+          .first(),
+      ).toBeVisible();
+      for (const project of series) {
+        await expect(
+          frame
+            .contentFrame()
+            .locator('a[href="' + url(id, project.id) + '"]')
+            .first(),
+        ).toBeVisible();
+      }
+    }
+  }
+});
+
+test("Poster handoff preserves its last selection and original entry order", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/interactions/project-colors/4/#P04");
+  const selected = page.locator("[data-room]:not([hidden])");
+  await page.locator('[data-pick="7"]').click();
+  await page.locator('[data-pick="2"]').click();
+  await expect(selected).toHaveAttribute("data-room", "P03");
+  await expect(selected.locator(".main-print img")).toHaveAttribute(
+    "data-frame",
+    "P03-5",
+  );
+  await expect(page.locator('[data-pick="2"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".outgoing")).toHaveCount(0);
+  await selected.locator(".enter").click();
+  await expect(page).toHaveURL("/themes/t02/P03/");
+  await expect(page.locator(".hang img").first()).toHaveAttribute(
+    "data-frame",
+    "P03-1",
+  );
+  await page.goBack();
+  await expect(selected).toHaveAttribute("data-room", "P03");
+  for (const width of [390, 360, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const rail = await page.locator(".rail").boundingBox();
+    for (const i of [3, 5, 7]) {
+      await page.locator('[data-pick="' + i + '"]').click();
+      await expect(selected).toHaveAttribute("data-room", series[i].id);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+      expect((await page.locator(".rail").boundingBox())!.y).toBeCloseTo(
+        rail!.y,
+        0,
+      );
+      expect(
+        await page
+          .locator(
+            ".rail button, .poster-head a, .pcs-bar a, .pcs-bar button, .room:not([hidden]) .enter",
+          )
+          .evaluateAll((els) =>
+            els.every((el) => {
+              const { width, height } = el.getBoundingClientRect();
+              return width >= 44 && height >= 44;
+            }),
+          ),
+      ).toBe(true);
+    }
+  }
+});

@@ -110,7 +110,7 @@ const index = url("t02", "index");
       <article class="collection">
         <div class="wall">
           <span class="number">№ {project.id.slice(1)}</span>
-          <h1>{project.title}</h1>
+          <h1 class:list={{ live: project.id === "P03" }}>{project.title}</h1>
           <div>
             <span>
               {project.category}　 /　{project.date}
@@ -197,6 +197,12 @@ const index = url("t02", "index");
     gap: 3vw;
     font-size: clamp(14px, 1.18vw, 21px);
     letter-spacing: -0.03em;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
   }
   nav a:hover,
   nav a[aria-current] {
@@ -325,6 +331,11 @@ const index = url("t02", "index");
   .wall h1 {
     font-size: clamp(44px, 6.4vw, 130px);
     text-wrap: balance;
+  }
+  .wall h1.live {
+    font-style: italic;
+    font-weight: 850;
+    letter-spacing: -0.08em;
   }
   .wall p {
     font: clamp(18px, 1.8vw, 34px)/1.4 var(--serif);

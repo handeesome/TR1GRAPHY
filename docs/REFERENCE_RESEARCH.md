@@ -4,6 +4,15 @@
 
 A 为获得许可后移植代码的版本，本轮 0 项。B 为自行编写的结构研究。C 只保留外链和评语。站内六套设计均为 TR1GRAPHY 研究稿，B 指向其中具体机制。署名列按证据填写工作室、作者或出版机构，不推断开发者。预览仅通过原站链接。
 
+## Round 03 补充观察
+
+四个原站页面都可读取。用用户评审稿第 16–19 页核对画面和比例。保留 R01–R21 的编号及原站入口，以下案例仅供研究，未导入网站素材。
+
+- [Studio Naam · BredaPhoto](https://studionaam.com/projects/bredaphoto-festival2020/) 的红、黑、白海报让不同照片共享一组信息位置。PCS-04 固定顶线、展签左缘和底栏，照片关系随题材变。
+- [Interval · MIT Museum](https://interval.online/mit-museum-exhibition-identities) 用 Monsters of the Deep 的高窄字和 Optiker 的错位基线区分展览。P03 用紧凑粗斜体，P04 第二行略内收，去掉通用线饰。
+- [Immaterial Books · Sharp Ideas](https://www.immaterialbooks.com/sharpideas) 的三册封面在相近的下方位置落题。T01 短屏修订保留橙条与主图的相对位置，只调整封面组尺度与刊头纵向比例。
+- [Roma Publications · Hinterland](https://www.romapublications.org/?book=hinterland-geert-goiris) 展开一条出版记录后仍能看到相邻行。T03 继续以对齐记录、网格和接触印样作为检索对照。
+
 ## 候选与访问限制
 
 核查了 [Communication Arts 原线索](https://www.commarts.com/webpicks/madeleine-dalla) 和主持设计的案例材料。Madeleine Dalla 的作品域名在本机出现证书问题，改用案例页。Selects Gallery 和 Cull 只保留模板研究，Cull 独立演示未确认。Codrops 演示遇到站点验证，主链接改用项目仓库。Photofolio 以 Contra 介绍为主。Lumen 只取灯箱交互思路。Martien Mulder 直接对照工作室案例和 Stories。

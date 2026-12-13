@@ -197,5 +197,8 @@ export const series: Series[] = specs.map(
   },
 );
 export const url = (theme: string, view = "home") =>
-  "/themes/" + theme + "/" + (view === "home" ? "" : view + "/");
+  "/themes/" +
+  theme +
+  "/" +
+  (view === "home" ? "" : (view === "index" ? "projects" : view) + "/");
 export type ThemeProps = { view: string; project: Series };

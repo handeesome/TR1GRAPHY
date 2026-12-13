@@ -35,6 +35,7 @@ const edits = [
     </svg>
     Compare themes
   </a>
+  <div class="mobile-caption mono">Desktop thumbnails · <a href="/compare/?device=mobile">Mobile previews ↗</a></div>
   <div class="grid">
     {themes.map((t, i) => (
       <article
@@ -109,6 +110,23 @@ const edits = [
   selectEdit();
 </script>
 <style>
+  .mobile-caption {
+    display: none;
+  }
+  @media (max-width: 720px) {
+    .mobile-caption {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      align-items: center;
+      margin: 0 0 10px;
+    }
+    .mobile-caption a {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      padding-block: 14px;
+    }
+  }
   @media (max-width: 520px) {
     #selection,
     #selection + a {

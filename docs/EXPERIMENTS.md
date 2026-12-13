@@ -9,6 +9,7 @@
 | PCS-01 Exhibition Index | /interactions/project-colors/1/ | 通过展签、图形和色票建立辨识度，同步嵌入 T02 |
 | PCS-02 Publication Covers | /interactions/project-colors/2/ | 八个书封在相同开本中的标题和主图安排 |
 | PCS-03 Full-Screen Transition | /interactions/project-colors/3/ | 三图、标题和背景协同入场，可重播，减少动态时显示静态终态 |
+| PCS-04 Three-Print Poster | /interactions/project-colors/4/#P04 | 同片比较层级和留白，切至 #P03 复核黑白现场。进入已有 T02 详情。 |
 
 ## Vol. 01 历史清单
 
