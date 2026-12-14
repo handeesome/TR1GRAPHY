@@ -11,9 +11,9 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
 ---
 
 <div class="zine" class:list={[{ front: view === "home" }]}>
-  <nav aria-label="摄影志">
+  <nav aria-label="Zine">
     <a href={link("home")} aria-current={view === "home" ? "page" : undefined}>
-      {view === "home" ? "独立摄影志" : "TR1GRAPHY"}
+      {view === "home" ? "Zine" : "TR1GRAPHY"}
     </a>
     <a
       href={link("index")}

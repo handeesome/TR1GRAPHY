@@ -4,7 +4,7 @@ import { experiments } from "./experiments";
 export const themes = [
   [
     "t01",
-    "独立摄影志",
+    "Zine",
     "期号 / 图形文字 / 跨页",
     "把每组作品装订成一期。观察封面上的字和照片，哪一个先抓住你。",
   ],

@@ -13,7 +13,7 @@ test("The new showroom edits, collection and comparison keep the selected theme"
     "字体主导作品集",
     "瑞士国际主义",
     "视觉图集",
-    "独立摄影志",
+    "Zine",
     "展览视觉识别",
     "视觉目录",
     "当代画廊",
