@@ -5,30 +5,30 @@ import Save from "../components/Save.astro";
 import { elements, themes } from "../data/studio";
 ---
 
-<Studio section="/elements/" title="Element Library">
+<Studio section="/elements/" title="设计元素">
   <a class="under" slot="actions" href="/studies/">
-    Original studies ↗
+    早期实验 ↗
   </a>
   <div class="tools">
-    <select aria-label="Element category" id="category">
-      <option value="">All patterns</option>
+    <select aria-label="元素分类" id="category">
+      <option value="">全部类型</option>
       {[...new Set(elements.map((e) => e.category))].map((c) => (
         <option>{c}</option>
       ))}
     </select>
-    <select id="theme" aria-label="Theme">
-      <option value="">All themes</option>
+    <select id="theme" aria-label="主题">
+      <option value="">全部主题</option>
       {themes.map((t) => (
         <option value={t.id}>{t.name}</option>
       ))}
-      <option value="legacy">Vol. 01</option>
+      <option value="legacy">第一辑</option>
     </select>
     <button class="under" id="reset">
-      Clear filters
+      清除筛选
     </button>
   </div>
   <p hidden id="empty">
-    No matching patterns. Try another theme.
+    没有匹配的元素，请尝试其他主题。
   </p>
   <div class="grid thirds">
     {elements.map((e) => (
@@ -49,7 +49,7 @@ import { elements, themes } from "../data/studio";
         <p>{e.note}</p>
         <p class="source">{e.source}</p>
         <a class="go" href={e.href}>
-          Try pattern ↗
+          体验效果 ↗
         </a>
       </article>
     ))}

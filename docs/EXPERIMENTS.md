@@ -31,3 +31,9 @@
 | 06 Photo Viewer | 计划 | 全比例查看与返回 | 需比较原生方案和库 |
 | 07 T01 Type Specimen | /lab/t01/ | 双语标题、纸色和页边距 | 字形依赖平台，后续验证跨设备一致性 |
 | 08 Navigation & Page Transitions | 延后 | 项目间的连续导航 | 等待视觉方向确定 |
+
+## 2026-12-14 · 主题扩展
+
+新增 T07、T08、T11、T14、T17、T18，路径和研究编号见[设计目录](THEME_CATALOGUE.md)。局部收藏 E16–E21。旧实验与 PCS-01 至 PCS-04 保留。
+
+设计参考 R01–R39 默认以[预览](http://127.0.0.1:4321/research/)展示，也可切到[列表](http://127.0.0.1:4321/research/?view=list)。来源与预览方式见[参考调研](REFERENCE_RESEARCH.md)。

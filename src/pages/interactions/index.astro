@@ -5,9 +5,9 @@ import Save from "../../components/Save.astro";
 import { interactions } from "../../data/studio";
 ---
 
-<Studio section="/interactions/" title="Interaction Lab">
+<Studio section="/interactions/" title="交互实验">
   <a slot="actions" class="under" href="/themes/t06/">
-    Explore the stack ↗
+    体验照片叠放 ↗
   </a>
   <div class="grid">
     {interactions.map((p) => (
@@ -22,7 +22,7 @@ import { interactions } from "../../data/studio";
         <span class="mono accent">{p.id.replace("legacy-", "")}</span>
         <p>{p.note}</p>
         <a class="go" href={p.href}>
-          Run study ↗
+          体验实验 ↗
         </a>
       </article>
     ))}

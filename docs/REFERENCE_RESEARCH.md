@@ -2,7 +2,13 @@
 
 使用公开网页、创作者案例页与仓库说明交叉核对。这里只记录可观察的设计与本地解读，没有转载截图、字体、品牌、外部源码或第三方照片。交互描述包括作者展示，未对外站逐项做移动端和交互测试。
 
-A 为获得许可后移植代码的版本，本轮 0 项。B 为自行编写的结构研究。C 只保留外链和评语。站内六套设计均为 TR1GRAPHY 研究稿，B 指向其中具体机制。署名列按证据填写工作室、作者或出版机构，不推断开发者。预览仅通过原站链接。
+A 为获得许可后移植代码的版本，本轮 0 项。B 为自行编写的结构研究。C 仅作外部参考。站内十二套设计均为 TR1GRAPHY 研究稿，B 指向其中具体机制。署名列按证据填写工作室、作者或出版机构，不推断开发者。
+
+## 2026-12-14 · 原站预览
+
+直接打开 `/research/` 默认显示预览，接近视口时按需加载。列表可从 `/research/?view=list` 直达，打开列表不向站外发请求。预览沿用原编号、主题筛选、收藏和笔记，点击画面可打开原站。R12、R14、R17 优先展示作品或演示页，另保留设计案例入口。
+
+本机开发时可从被忽略的 `screenshots/reference-previews/Rxx.jpg` 读取选定截图。未配置截图时和静态构建使用同一套外部预览。逐条核对 39 个网址后，21 条允许尝试在沙箱中加载原页，13 条使用原站公开分享图，R07、R11、R20、R26、R31 保留直达链接。分享图可能只展示作品。嵌入策略和图片地址可能变化，仍可经原站链接查看。截图及外部图片不写入发布目录。预览不改变授权分类。
 
 ## Round 03 补充观察
 
@@ -186,3 +192,27 @@ Magnum Photos · Photo essays · C · T05
 从专题标题、摄影师及栏目跳入长篇摄影故事。 在日期之外给读者一个题材入口。
 
 No source or template licence verified
+
+
+## 2026-12-14 · 第二组完整主题
+
+以下为独立研究及外链。每组首项 B 用于观察版式，其余 C 仅作参考。站内没有引入外部图像、代码或字体。
+
+- R22 · T08 · B · [IDEA Magazine · No. 416](https://www.idea-mag.com/en/idea_magazine/idea416/) · 期刊详情页。粉色封面出现两次。左栏小图跟着 416 和出版信息，右栏大图顶边与小图对齐，标题贴着大栏起笔。两种尺度把查资料和看封面分开。
+- R23 · T08 · C · [GINZA · Hello, Street Snap!](https://ginzamag.com/categories/magazine/614021) · 杂志专题页。刊标退到左边缘。标题、发行日期和照片共用中间窄栏的左边线，两边都留白。
+- R24 · T08 · C · [Pen Online · New Attitude Museum](https://www.pen-online.jp/article/022935.html) · 展览报道。横幅展览照下面只占一行的图注贴左。正文沿图的左边线继续，右侧保留一整栏空白。
+- R25 · T18 · B · [Studio Naam · BredaPhoto Festival 2020](https://studionaam.com/projects/bredaphoto-festival2020/) · 印刷海报实景。黑、白、红三种底色上，BredaPhoto 的字标都守在海报上端。照片和文字的分量可以变，铺到一起仍能读出同一届活动。
+- R26 · T18 · C · [Poster House · Collection Index](https://collection.posterhouse.org/collection/) · 在线馆藏。左侧筛选区占去一列，三张不同比例的海报沿顶边排开。题名跟在各自下方。
+- R27 · T18 · C · [Immaterial Books · Sharp Ideas](https://www.immaterialbooks.com/sharpideas) · 印刷品封面。Nature、The Dance 和 Between Us 的书名都压在图像下部，黄、红、蓝各占一册。
+- R28 · T11 · B · [Geert Goiris · Hinterland / Roma Publications](https://www.romapublications.org/?book=hinterland-geert-goiris) · 实体书跨页。书脊左边空出一整页。窗边人像靠近右页内侧，纸边和窗框形成两道边界。上方连续的缩略图属于出版社网页。
+- R29 · T11 · C · [Alec Soth · Sleeping by the Mississippi / MACK](https://mackbooks.co.uk/collections/essential-photography-books/products/sleeping-by-the-mississippi-br-alec-soth) · 书店页面与实体封面。黄封面悬在左侧的大块白底里，书名和价格缩在右侧。这里只看书的尺度，未验证内页翻动。
+- R30 · T11 · C · [Wolfgang Tillmans · P-2025-0003](https://www.tillmans.co.uk/publications/p-2025-0003) · 出版物档案。灰底上居中放一本合起的书，书目资料落在图下。整块内容偏左，右侧几乎是空的。
+- R31 · T14 · B · [Dinamo Typefaces · Arizona](https://abcdinamo.com/typefaces/arizona) · 字体样张网页。Sans、Flare、Mix、Text、Serif 各占一行。同一个词逐次收窄，长短不齐的行尾让字宽变化一眼可见。
+- R32 · T14 · C · [Grilli Type · GT America](https://www.grillitype.com/font/gt-america) · 字体家族网页。三个红色样字落在三个等宽栏里。字重、宽度和字腔的变化占据主要视野。
+- R33 · T14 · C · [Typotheque · Nara Slab](https://www.typotheque.com/fonts/nara-slab) · 字体样张网页。一个家族名撑满横向空间，下方用小得多的字号列字重。先认外形，再读规格。
+- R34 · T07 · B · [Josef Müller-Brockmann · Poster Collection 25](https://www.lars-mueller-publishers.com/josef-muller-brockmann) · Lars Müller Publishers × Museum für Gestaltung Zürich · 实体书跨页。左页四张小海报，右页一张大海报。外沿和下方说明形成共同基准，两种图幅让目光先停在右边。
+- R35 · T07 · C · [Lars Müller · Pioneer of Swiss Graphic Design](https://www.lars-mueller-publishers.com/josef-muller-brockmannpioneer-swiss-graphic-design) · 印刷封面。白色人名和黑色书名沿同一左轴逐行堆叠。红底不变，换色完成层级切换。
+- R36 · T07 · C · [Swissted · David Bowie, 1972](https://www.swissted.com/products/david-bowie-at-dunstable-civic-center-1972) · 重构海报。彩色几何形占上部，艺人名紧贴下方左边线。网站右边是商品说明。
+- R37 · T17 · B · [Aby Warburg · Mnemosyne Atlas, Panel 45](https://warburg.library.cornell.edu/panels/panel-45/) · Cornell University Library · 数字图版。大小不一的图像聚在深色底上。绿色编号定位单张，解释文字留在图版之外的右栏。
+- R38 · T17 · C · [KEEP Atlas · Comb / KEEP-0027](https://keep-atlas.com/archive#KEEP-0027) · 数字藏品详情。一把梳子单独占据左侧。右栏用短行和细线列出类型、来源等信息，档案号保留了回查路径。
+- R39 · T17 · C · [Getty Research Institute · Photo Archive](https://www.getty.edu/research-conservation/tools-databases/photo-archive/) · 照片档案网页。每行标题朝左，右侧以小幅黑白照片作为索引。长标题和短说明共享同一条左边线。

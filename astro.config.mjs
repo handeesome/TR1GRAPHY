@@ -17,6 +17,20 @@ const localPhotos = {
         res.writeHead(404);
         return res.end();
       }
+      // Serve only the explicitly selected reference stills during local review.
+      const still = /^\/reference-preview\/(R(?:0[1-9]|[1-3]\d))\.jpg$/.exec(path);
+      if (still) {
+        const file = resolve("screenshots/reference-previews", still[1] + ".jpg");
+        if (!existsSync(file)) {
+          res.writeHead(404);
+          return res.end();
+        }
+        res.writeHead(200, {
+          "Content-Type": "image/jpeg",
+          "Cache-Control": "private, no-store",
+        });
+        return res.end(readFileSync(file));
+      }
       next();
     });
     const read = (path) =>

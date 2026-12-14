@@ -7,22 +7,22 @@ import approved from "../data/public-photos.json";
 const local = import.meta.env.DEV && existsSync(".local/sources.json");
 const photos = series.flatMap((project) => project.photos);
 const count = photos.filter((photo) => Object.hasOwn(approved, photo.id)).length;
-const summary = `${series.length} series / ${photos.length} frames`;
+const summary = `${series.length} 组作品 / ${photos.length} 张照片`;
 ---
 
 <Studio
-  title="Photography Library"
+  title="摄影作品"
   section="/photography/"
   subtitle={
     local
-      ? "Local proofs · " + summary
+      ? "本地预览 · " + summary
       : count === photos.length
         ? summary
-        : summary + " · " + count + " available. Other images are placeholders."
+        : summary + " · " + count + " 张可用，其余为占位图。"
   }
 >
   <a href="/themes/t03/projects/" slot="actions" class="under">
-    Open register ↗
+    打开作品目录 ↗
   </a>
   {series.map((p) => (
     <section class="rule" id={p.id}>
@@ -33,7 +33,7 @@ const summary = `${series.length} series / ${photos.length} frames`;
         <span class="mono">{p.date}</span>
       </div>
       <p>
-        {p.category}　·　09 frames　·　Suggested cover 0{p.cover.id.slice(-1)}　
+        {p.category}　·　9 张　·　建议封面 0{p.cover.id.slice(-1)}　
         <i style={"background:" + p.color}></i> {p.color}
       </p>
       <div class="strip">
@@ -48,17 +48,17 @@ const summary = `${series.length} series / ${photos.length} frames`;
         ))}
       </div>
       {p.id === "P04" && (
-        <p>06 · Two photographs in one supplied composition.</p>
+        <p>06 · 原作品由两张照片拼成一幅。</p>
       )}
       {p.id === "P06" && (
-        <p>02 / 03 · Similar compositions retained in sequence.</p>
+        <p>02 / 03 · 两张构图相近的照片按原顺序保留。</p>
       )}
       <div class="links">
         <a class="go" href={"/compare/?view=" + p.id}>
-          Compare project →
+          比较主题 →
         </a>
         <a class="go" href={"/interactions/project-colors/1/#" + p.id}>
-          Test colour →
+          试验配色 →
         </a>
       </div>
     </section>

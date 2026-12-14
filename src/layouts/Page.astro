@@ -2,11 +2,11 @@
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/bodoni-moda/latin-400.css";
 import "../styles/base.css";
-const { title = "Design Lab" } = Astro.props;
+const { title = "Design Lab", lang = "en" } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

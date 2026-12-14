@@ -1,0 +1,474 @@
+---
+import Nav from "./Nav.astro";
+import Photo from "../components/Photo.astro";
+import { series, type ThemeProps } from "../data/series";
+import { edition, number } from "./edition";
+const { view, project: p } = Astro.props as ThemeProps;
+const { link, next, date } = edition("t18", p);
+const picks = [[4, 8], [7, 1], [5, 6, 9], [4], [6], [5], [1, 5], [3]];
+const titles = [
+  ["360D", "Festival"],
+  [series[1].title, "编辑摄影"],
+  ["Sacred", "Loop!!"],
+  [series[3].title, ""],
+  ["Singers’", "on Team"],
+  ["Todoo® Card", "E-Instant Film"],
+  ["Heaven", "Rehearsal"],
+  [series[7].title, ""],
+];
+---
+
+<main style={view===p.id ? {"--bg":p.color,"--fg":p.ink}:undefined}>
+ <Nav id="t18" view={view} index="展览目录" title="摄影展　2026"/>
+ {view==="home" ? (
+  <section class="wall">
+    {series.map((s,i)=><button class="sheet" aria-haspopup="dialog" aria-label={s.title} data-href={link(s.id)}>
+      <span class={"poster "+s.id} style={{background:s.color,color:s.ink}}>
+       <span class="top"><b>TR1GRAPHY</b><span>摄影展　2026</span>{s.id}</span>
+       {picks[i].map(n=><Photo photo={s.photos[n-1]} sizes="(max-width:700px) 38vw,21vw" eager/>)}
+       <span class="first">{titles[i][0]}</span><span class="last">{titles[i][1]}</span>
+       <span class="base">{s.date.replaceAll("-",".")}<span>09 幅</span></span>
+      </span>
+    </button>)}
+    <dialog aria-label="海报预览">
+     <div class="enlarged"></div>
+     <div class="controls">
+      <button data-delta="-1" aria-label="上一张海报">←</button>
+      <a href={link(series[0].id)}>查看组照 ↗</a>
+      <button data-delta="1" aria-label="下一张海报">→</button>
+      <button data-dismiss aria-label="关闭海报">✕</button>
+     </div>
+    </dialog>
+  </section>
+ ) : view==="index" ? (
+  <section class="programme">
+    {series.map(s=><a href={link(s.id)} style={{background:s.color,color:s.ink}}>
+      <small>{s.id}</small><h2>{s.title}</h2><time>{s.date}</time><span>↗</span>
+    </a>)}
+  </section>
+ ) : view==="about" ? (
+   <section class="manifest"><h1>八组<br/>摄影展</h1>
+    <p>TR1GRAPHY　/　2026<br/>八组照片，八张海报。</p>
+    <a href={link()}>回到海报墙 ↗</a>
+    <div>{series.map(s=><a aria-label={s.title} href={link(s.id)} style={{background:s.color}}></a>)}</div>
+   </section>
+ ) : (
+  <article>
+    <div class="label"><span>{p.id}　/　{p.category}</span><time>{date}</time></div>
+    <h1>{p.title}</h1>
+    <section class="hang">
+     {p.photos.map((photo,i)=><figure>
+       <Photo photo={photo} sizes="(max-width:700px) 85vw, 42vw" eager={i<2}/>
+       <figcaption>{number(i+1)}　/　09</figcaption>
+     </figure>)}
+    </section>
+    <a class="end" href={link(next.id)}>下一组　/　{next.title} ↗</a>
+  </article>
+ )}
+</main>
+<script>
+  const wall = document.querySelector<HTMLElement>(".wall");
+  if (wall) {
+    const sheets = [...wall.querySelectorAll<HTMLButtonElement>(".sheet")];
+    const modal = wall.querySelector("dialog")!;
+    let current = 0;
+    const show = (i: number) => {
+      current = (i + sheets.length) % sheets.length;
+      const sheet = sheets[current];
+      const a = modal.querySelector("a")!;
+      a.href = sheet.dataset.href!;
+      a.setAttribute("aria-label", "查看组照 " + sheet.getAttribute("aria-label"));
+      const enlarged = sheet.firstElementChild!.cloneNode(true) as HTMLElement;
+      enlarged
+        .querySelectorAll("img")
+        .forEach((img) => (img.sizes = "(max-width:700px) 90vw, 44vw"));
+      modal.querySelector(".enlarged")!.replaceChildren(enlarged);
+      if (!modal.open) modal.showModal();
+    };
+    sheets.forEach((s, i) => (s.onclick = () => show(i)));
+    modal
+      .querySelectorAll<HTMLButtonElement>("[data-delta]")
+      .forEach((b) => (b.onclick = () => show(current + Number(b.dataset.delta))));
+    modal.querySelector<HTMLButtonElement>("[data-dismiss]")!.onclick = () => modal.close();
+    modal.onclick = (e) => {
+      if (e.target === modal) modal.close();
+    };
+    modal.onkeydown = (e) => {
+      if (e.key === "ArrowRight") show(current + 1);
+      if (e.key === "ArrowLeft") show(current - 1);
+    };
+    modal.onclose = () => sheets[current].focus({ preventScroll: true });
+  }
+</script>
+<style>
+  main {
+    min-height: 100svh;
+    padding: 0 3vw 78px;
+    background: var(--bg, #d5d5d0);
+    color: var(--fg, #171716);
+    --nav-rule: 0;
+    --nav-height: 50px;
+  }
+  main:has(.wall) {
+    padding-bottom: 2vh;
+  }
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.15vw;
+    margin: auto;
+    width: min(100%, calc((100svh - 84px - 1.15vw) * 1.5 + 3.45vw));
+  }
+  .sheet,
+  .enlarged {
+    container-type: inline-size;
+    display: block;
+    width: 100%;
+    transition: transform 0.25s;
+  }
+  @media (hover: hover) {
+    .sheet:hover {
+      transform: translateY(-5px);
+    }
+  }
+  .poster {
+    position: relative;
+    display: block;
+    aspect-ratio: 3/4;
+    width: 100%;
+    text-align: left;
+    overflow: hidden;
+  }
+  .poster :global(img),
+  .poster > span {
+    position: absolute;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .top,
+  .base {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    left: 4%;
+    width: 92%;
+    font: 3cqw var(--mono);
+    text-transform: uppercase;
+  }
+  .top {
+    top: 2.5%;
+    border-bottom: 0.25cqw solid;
+    padding-bottom: 1.8cqw;
+  }
+  .top b {
+    font: 750 3.5cqw var(--sans);
+    letter-spacing: -0.055em;
+  }
+  .top span {
+    font-size: 2.6cqw;
+  }
+  .base {
+    bottom: 2.5%;
+  }
+  .first,
+  .last {
+    letter-spacing: -0.06em;
+  }
+  .P01 .first {
+    left: 2%;
+    top: 7%;
+    font: 890 35cqw var(--sans);
+    letter-spacing: -0.08em;
+  }
+  .P01 .last {
+    left: 3%;
+    bottom: 5%;
+    font: 850 24cqw var(--sans);
+  }
+  .P01 :global(img) {
+    width: 48%;
+    left: 42%;
+    top: 28%;
+    z-index: 1;
+  }
+  .P01 :global(img:nth-of-type(2)) {
+    width: 33%;
+    left: 4%;
+    top: 42%;
+  }
+  .P02 :global(img) {
+    width: 56%;
+    left: 4%;
+    top: 11%;
+  }
+  .P02 :global(img:nth-of-type(2)) {
+    width: 27%;
+    left: 65%;
+    top: 66%;
+  }
+  .P02 .first {
+    font: 13.5cqw var(--zh);
+    writing-mode: vertical-rl;
+    top: 10%;
+    right: 14%;
+    letter-spacing: 0;
+  }
+  .P02 .last {
+    font: italic 9.5cqw var(--serif);
+    top: 70%;
+    left: 4%;
+    width: 56%;
+    padding-top: 3cqw;
+    border-top: 0.25cqw solid;
+  }
+  .P03 :global(img) {
+    width: 54%;
+    top: 20%;
+    left: 4%;
+  }
+  .P03 :global(img:nth-of-type(2)) {
+    width: 28%;
+    top: 26%;
+    left: 60%;
+  }
+  .P03 :global(img:nth-of-type(3)) {
+    width: 22%;
+    top: 57%;
+    left: 70%;
+  }
+  .P03 .first,
+  .P03 .last {
+    left: 3%;
+    font: italic 900 26cqw/1 var(--sans);
+    letter-spacing: -0.053em;
+    top: 6%;
+  }
+  .P03 .last {
+    top: 70%;
+    left: 5%;
+    font-size: 29cqw;
+  }
+  .P04 .first {
+    font: 11cqw var(--zh);
+    letter-spacing: 0.23em;
+    top: 18%;
+    left: 17%;
+  }
+  .P04 :global(img) {
+    width: 44%;
+    left: 28%;
+    top: 37%;
+  }
+  .P05 :global(img) {
+    width: 76%;
+    left: 4%;
+    top: 10%;
+  }
+  .P05 .first,
+  .P05 .last {
+    font: italic 23cqw var(--serif);
+    left: 17%;
+    top: 56%;
+  }
+  .P05 .last {
+    top: 77%;
+    font-size: 21cqw;
+  }
+  .P06 :global(img) {
+    top: 35%;
+    left: 38%;
+    width: 57%;
+  }
+  .P06 .first,
+  .P06 .last {
+    font: 16cqw var(--serif);
+    left: 4%;
+    top: 10%;
+  }
+  .P06 .last {
+    top: 20%;
+  }
+  .P07 .first,
+  .P07 .last {
+    font: 360 19cqw var(--sans);
+    left: 3%;
+    top: 8%;
+  }
+  .P07 .last {
+    top: 21%;
+  }
+  .P07 :global(img) {
+    top: 39%;
+    left: 4%;
+    width: 51%;
+  }
+  .P07 :global(img:nth-of-type(2)) {
+    left: 58%;
+    width: 37%;
+  }
+  .P08 .first {
+    font: 18cqw var(--zh);
+    letter-spacing: 0;
+    top: 11%;
+    left: 4%;
+    padding-bottom: 7cqw;
+    border-bottom: 0.25cqw solid;
+  }
+  .P08 :global(img) {
+    top: 38%;
+    width: 100%;
+  }
+  dialog {
+    width: 100%;
+    height: 100svh;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: #d5d5d0;
+  }
+  dialog[open] {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1vh;
+  }
+  :global(html:has(.wall dialog[open])) {
+    overflow: hidden;
+  }
+  .enlarged {
+    width: min(90vw, calc((100svh - 100px) * 0.75));
+    animation: lift 0.28s ease-out;
+  }
+  @keyframes lift {
+    from {
+      transform: translateY(12px);
+      opacity: 0.5;
+    }
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+  }
+  .controls button {
+    position: static;
+    width: 44px;
+    height: 44px;
+    font: 19px var(--sans);
+    padding: 0;
+  }
+  .controls a {
+    font-weight: 550;
+    padding: 12px;
+  }
+  .controls a:hover {
+    text-decoration: underline;
+  }
+  .programme a,
+  .label {
+    display: flex;
+    align-items: baseline;
+    gap: 3vw;
+    justify-content: space-between;
+    padding: 1.7vw;
+  }
+  h2 {
+    flex: 1;
+    font: 600 4vw/1.1 var(--sans);
+    letter-spacing: -0.06em;
+  }
+  .programme a:hover h2 {
+    font-style: italic;
+  }
+  .manifest {
+    padding: 4vw 0;
+  }
+  .manifest div {
+    display: flex;
+    margin: 4vw 0;
+  }
+  .manifest div a {
+    flex: 1;
+    height: 12vw;
+  }
+  h1 {
+    font: 810 11vw/0.96 var(--sans);
+    letter-spacing: -0.075em;
+    overflow-wrap: anywhere;
+    margin-bottom: 5vw;
+  }
+  .manifest p,
+  .manifest > a,
+  .end {
+    font: italic 3.2vw var(--serif);
+    display: block;
+    margin: 3vw 0;
+  }
+  .label {
+    border-top: 2px solid;
+    padding: 1.5vw 0;
+    font: 14px var(--mono);
+  }
+  .hang {
+    display: grid;
+    grid-template-columns: 1fr 0.8fr;
+    gap: 7vw 4vw;
+    align-items: start;
+  }
+  figure:nth-child(even) {
+    margin-top: 12vw;
+  }
+  figure:nth-child(3n) {
+    grid-column: 1/-1;
+    width: 58%;
+    margin: 0 auto;
+  }
+  figure :global(img) {
+    width: 100%;
+  }
+  figcaption {
+    margin-top: 10px;
+    font: 12px var(--mono);
+  }
+  @media (max-width: 850px) and (orientation: portrait), (max-width: 700px) {
+    .wall {
+      grid-template-columns: 1fr 1fr;
+      gap: 2vw;
+      width: min(100%, calc((100svh - 110px - 6vw) * 0.375 + 2vw));
+    }
+    .programme a {
+      padding: 4vw 2vw;
+      flex-wrap: wrap;
+    }
+    h2 {
+      flex-basis: 78%;
+      font-size: 7vw;
+    }
+    .programme time {
+      font-size: 13px;
+      margin-left: 10vw;
+    }
+    .manifest p,
+    .manifest > a,
+    .end {
+      font-size: 6vw;
+      margin: 6vw 0;
+    }
+    .label {
+      font-size: 12px;
+      padding: 3vw 0;
+    }
+    .hang {
+      display: block;
+    }
+    .hang figure:nth-child(n) {
+      width: 100%;
+      margin: 9vw 0;
+    }
+    .hang figure:nth-child(even) {
+      width: 75%;
+      margin-left: auto;
+    }
+  }
+</style>

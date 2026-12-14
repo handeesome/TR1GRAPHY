@@ -1,13 +1,15 @@
 # TR1GRAPHY Design Lab
 
-启动后打开 [Design Showroom](http://127.0.0.1:4321/)。探索六个完整主题，再把喜欢的布局或交互收藏到 My Direction。全部网站设计均待评审。
+启动后打开 [Design Showroom](http://127.0.0.1:4321/)。探索十二个完整主题，再把喜欢的布局或交互收藏到 My Direction。全部网站设计均待评审。
 
 [Round 03 本机评审](docs/ROUND_03.md) 只新增一版三图海报，进入 Interaction Lab 后选择 PCS-04。T02 和 PCS-03 保留作对照。
 
 ## 评审路线
 
+新一轮六个主题在最前面。可从 [海报墙](http://127.0.0.1:4321/themes/t18/) 或 [视觉图集](http://127.0.0.1:4321/themes/t17/) 进入，也可[并排比较](http://127.0.0.1:4321/compare/?left=t18&right=t17)。
+
 1. 在 [双栏比较](http://127.0.0.1:4321/compare/?view=P02) 指定同一组照片，用主题下拉框切换两侧网站。Desktop 和 Mobile 改变独立预览的视口。主题页底部 Lab 可切换设计或返回。
-2. [研究库](http://127.0.0.1:4321/research/) 可访问原站。[元素库](http://127.0.0.1:4321/elements/) 可筛选主题和局部。[互动实验](http://127.0.0.1:4321/interactions/) 包含四个配色实验与开场。[作品库](http://127.0.0.1:4321/photography/) 按原顺序列出八个系列。
+2. [设计参考](http://127.0.0.1:4321/research/) 默认预览原站，可切换为[列表](http://127.0.0.1:4321/research/?view=list)，两种视图均可按主题筛选。[元素库](http://127.0.0.1:4321/elements/) 可筛选主题和局部。[互动实验](http://127.0.0.1:4321/interactions/) 包含四个配色实验与开场。[作品库](http://127.0.0.1:4321/photography/) 按原顺序列出八个系列。
 3. 用书签收藏、铅笔记笔记。在 [My Direction](http://127.0.0.1:4321/direction/) 导出 JSON。记录只在当前浏览器和当前来源保存，localhost 和 127.0.0.1 也会分开。需要删除时清空笔记并取消书签。
 4. [设计目录](docs/THEME_CATALOGUE.md) · [参考调研](docs/REFERENCE_RESEARCH.md) · [素材审查](docs/PHOTOGRAPHY_ASSETS.md) · [改版前审查](docs/SHOWROOM_AUDIT.md)。四种尺寸的本机截图位于 screenshots/studio/。
 

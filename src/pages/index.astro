@@ -5,21 +5,49 @@ import Save from "../components/Save.astro";
 import { themes } from "../data/studio";
 import { references } from "../data/references";
 import { url } from "../data/series";
-// Keep each edit varied across the six themes and link to the exact view shown.
+// Each row follows the theme registry. Lead with the latest studies.
+const featured = ["t08", "t18", "t11", "t14", "t07", "t17"];
+const display = [
+  ...featured.map((id) => themes.find((t) => t.id === id)!),
+  ...themes.filter((t) => !featured.includes(t.id)),
+];
 const edits = [
-  ["P01", "P05", "P06", "P07", "P08", "P02"],
-  ["P07", "P08", "P01", "P02", "P03", "P05"],
+  [
+    "P01",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P02",
+    "P08",
+    "P04",
+    "P03",
+    "P07",
+    "P06",
+    "P01",
+  ],
+  [
+    "P07",
+    "P08",
+    "P01",
+    "P02",
+    "P03",
+    "P05",
+    "P06",
+    "P03",
+    "P04",
+    "P01",
+    "P05",
+    "P08",
+  ],
 ];
 ---
 
-<Studio title="Design Showroom">
-  <span slot="title">
-    Design <i>Showroom</i>
-  </span>
-  <select slot="actions" aria-label="Showroom selection" id="selection">
-    <option value="0">Homepages</option>
+<Studio title="设计展厅">
+  <select slot="actions" aria-label="预览内容" id="selection">
+    <option value="0">首页</option>
     {edits.map((_, i) => (
-      <option value={i + 1}>Photo essays · 0{i + 1}</option>
+      <option value={i + 1}>摄影随笔 0{i + 1}</option>
     ))}
   </select>
   <a class="action" slot="actions" href="/compare/">
@@ -33,23 +61,23 @@ const edits = [
     >
       <path d="M1 1h17v15H1zM9.5 1v15" />
     </svg>
-    Compare themes
+    比较主题
   </a>
-  <div class="mobile-caption mono">Desktop thumbnails · <a href="/compare/?device=mobile">Mobile previews ↗</a></div>
+  <div class="mobile-caption mono">桌面版缩略图 <a href="/compare/?device=mobile">手机预览 ↗</a></div>
   <div class="grid">
-    {themes.map((t, i) => (
+    {display.map((t) => (
       <article
         data-views={JSON.stringify([
           t.href,
-          ...edits.map((edit) => url(t.id, edit[i])),
+          ...edits.map((edit) => url(t.id, edit[themes.indexOf(t)])),
         ])}
       >
-        <a href={t.href} aria-label={"Enter " + t.name} class="thumb">
+        <a href={t.href} aria-label={"进入" + t.name} class="thumb">
           <Frame href={t.href} />
         </a>
         <div class="line">
           <div class="previewname">
-            <span class="mono">{t.id}</span>
+            <span class="mono">{t.id.toUpperCase()}</span>
             <h2>
               <a href={t.href}>{t.name}</a>
             </h2>
@@ -59,8 +87,8 @@ const edits = [
         <div class="traits">{t.traits}</div>
         <div class="line">
           <details>
-            <summary>Design notes</summary>
-            <div class="mono accent">{t.status} · Independent study</div>
+            <summary>设计说明</summary>
+            <div class="mono accent">{t.status} · 独立设计研究</div>
             <p lang="zh-Hans">{t.note}</p>
             <p>
               {references
@@ -72,11 +100,11 @@ const edits = [
                 ))}
             </p>
             <a class="go" href={"/elements/?theme=" + t.id}>
-              View elements →
+              查看设计元素 →
             </a>
           </details>
           <a class="go" href={t.href}>
-            Enter Theme ↗
+            进入主题 ↗
           </a>
         </div>
       </article>
@@ -96,6 +124,7 @@ const edits = [
         const path = JSON.parse(card.dataset.views!)[picker.selectedIndex];
         const frame = card.querySelector("iframe")!;
         if (frame.getAttribute("src") !== path) frame.src = path;
+        frame.title = "预览 " + path;
         card
           .querySelectorAll<HTMLAnchorElement>(
             ".thumb, h2 a, :scope > .line > .go",

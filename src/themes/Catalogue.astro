@@ -16,60 +16,58 @@ const records =
       TR1GRAPHY
     </a>
     <div class="mono">
-      Photographic records
+      摄影档案
       <br />
-      2026 Edition　/　01–08
+      2026 年版　/　01–08
     </div>
     <nav>
       <a href={link()} aria-current={view === "home"}>
-        Plates
+        图版
       </a>
       <a href={link("index")} aria-current={view === "index"}>
-        Register
+        索引
       </a>
       <a href={link("about")} aria-current={view === "about"}>
-        Info
+        关于
       </a>
     </nav>
   </header>
   {view === "about" ? (
     <section class="info">
-      <div class="mono">Colophon　/　2026</div>
+      <div class="mono">关于图录　/　2026</div>
       <h1>
-        Eight series.
+        八组作品，
         <br />
-        Seventy-two frames.
+        七十二幅照片。
       </h1>
       <p>
-        TR1GRAPHY is a photographic practice following gestures, objects and the
-        spaces around them. This register keeps the original sequence of each
-        series. Select a plate to read it at full size.
+        TR1GRAPHY 记录动作、物件和周围的空间。每组照片都保留原来的顺序。点开图版即可放大查看。
       </p>
-      <a href={link("index")}>Browse the register →</a>
+      <a href={link("index")}>浏览索引 →</a>
     </section>
   ) : view === "index" || view === "home" ? (
     <>
       <div class="heading">
         <h1>
-          Visual Catalogue<sup> (08)</sup>
+          视觉目录<sup> (08)</sup>
         </h1>
         <div class="controls">
           <button data-grid aria-pressed={view === "home"}>
-            Grid
+            网格
           </button>
           <button data-list aria-pressed={view === "index"}>
-            List
+            列表
           </button>
         </div>
       </div>
       <div class="filters mono">
-        <span id="total">08 series</span>
+        <span id="total">08 组</span>
         <input
           type="search"
-          aria-label="Search catalogue"
-          placeholder="Find a title or subject"
+          aria-label="搜索目录"
+          placeholder="搜索标题或题材"
         />
-        <button id="clear">Reset ↺</button>
+        <button id="clear">重置 ↺</button>
       </div>
       <div class:list={["sheets", { compact: view === "index" }]}>
         {records.map((p) => (
@@ -97,7 +95,7 @@ const records =
         ))}
       </div>
       <p hidden id="none">
-        No records match. Try another subject or reset the register.
+        没有匹配的作品。试试其他关键词，或重置筛选。
       </p>
     </>
   ) : (
@@ -105,7 +103,7 @@ const records =
       <div class="heading">
         <h1>{project.title}</h1>
         <a class="mono" href={link("index")}>
-          ↖ Register
+          ↖ 索引
         </a>
       </div>
       <div class="filters mono">
@@ -113,7 +111,7 @@ const records =
           {project.id} / {project.date}
         </span>
         <span>{project.category}</span>
-        <span>9 plates</span>
+        <span>9 张照片</span>
       </div>
       <div class="plates">
         {project.photos.map((ph, i) => (
@@ -126,7 +124,7 @@ const records =
         ))}
       </div>
       <div class="heading">
-        <span class="mono">Next record</span>
+        <span class="mono">下一组</span>
         <a href={link(next.id)}>{next.title} →</a>
       </div>
     </>
@@ -153,7 +151,7 @@ const records =
           .includes(input.value.trim().toLowerCase());
         if (!r.hidden) total++;
       });
-      document.querySelector("#total")!.textContent = "0" + total + " series";
+      document.querySelector("#total")!.textContent = "0" + total + " 组";
       document.querySelector<HTMLElement>("#none")!.hidden = !!total;
     };
     input.oninput = filter;

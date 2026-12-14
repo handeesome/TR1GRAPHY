@@ -12,9 +12,9 @@ export function getStaticPaths() {
 const { p, i } = Astro.props;
 ---
 
-<Page title={p.name}>
+<Page lang="zh-CN" title={p.name}>
   <header class="pcs-bar">
-    <a href="/interactions/">← Lab</a>
+    <a href="/interactions/">← 实验室</a>
     <strong>{p.name}</strong>
     <nav>
       {pcs.map((v) => (
@@ -32,7 +32,7 @@ const { p, i } = Astro.props;
   <Colors mode={i + 1}>
     {i === 3 && <header class="poster-head">
       <strong>TR1GRAPHY</strong>
-      <a href="/themes/t02/projects/">Programme ↗</a>
+      <a href="/themes/t02/projects/">展览目录 ↗</a>
     </header>}
   </Colors>
 </Page>

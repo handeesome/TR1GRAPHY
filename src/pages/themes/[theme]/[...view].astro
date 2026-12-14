@@ -10,21 +10,43 @@ import Journal from "../../../themes/Journal.astro";
 import Interactive from "../../../themes/Interactive.astro";
 import Save from "../../../components/Save.astro";
 import Viewer from "../../../components/Viewer.astro";
+import Swiss from "../../../themes/Swiss.astro";
+import Japanese from "../../../themes/Japanese.astro";
+import Photographic from "../../../themes/Photographic.astro";
+import Typographic from "../../../themes/Typographic.astro";
+import Visual from "../../../themes/Visual.astro";
+import Poster from "../../../themes/Poster.astro";
 export function getStaticPaths() {
   return themes.flatMap((theme, i) =>
-    [undefined, "projects", "index", "about", ...series.map((p) => p.id)].map((view) => ({
-      params: { theme: theme.id, view },
-      props: { i, view: view === "projects" ? "index" : view ?? "home" },
-    })),
+    [undefined, "projects", "index", "about", ...series.map((p) => p.id)].map(
+      (view) => ({
+        params: { theme: theme.id, view },
+        props: { i, view: view === "projects" ? "index" : (view ?? "home") },
+      }),
+    ),
   );
 }
 const { i, view } = Astro.props;
-const theme = themes[i],
-  Site = [Zine, Exhibition, Catalogue, Gallery, Journal, Interactive][i];
+const theme = themes[i];
+const sites: Record<string, typeof Gallery> = {
+  t01: Zine,
+  t02: Exhibition,
+  t03: Catalogue,
+  t04: Gallery,
+  t05: Journal,
+  t06: Interactive,
+  t07: Swiss,
+  t08: Japanese,
+  t11: Photographic,
+  t14: Typographic,
+  t17: Visual,
+  t18: Poster,
+};
+const Site = sites[theme.id];
 const current = series.find((p) => p.id === view);
 ---
 
-<Page title={(current ? current.title + " · " : "") + theme.name}>
+<Page lang="zh-CN" title={(current ? current.title + " · " : "") + theme.name}>
   <script is:inline>
     if (window.self !== window.top)
       document.documentElement.classList.add("framed");
@@ -32,9 +54,9 @@ const current = series.find((p) => p.id === view);
   <Site view={view} project={current ?? series[0]} />
   {current && <Viewer project={current} />}
   <details class="escape">
-    <summary>↖ Lab</summary>
+    <summary>↖ 主题</summary>
     <div>
-      <a href="/">← Showroom</a>
+      <a href="/">← 返回展厅</a>
       <Save id={theme.id} />
     </div>
     {themes.map((t) => (
@@ -50,14 +72,14 @@ const current = series.find((p) => p.id === view);
         "/compare/?left=" +
         theme.id +
         "&right=" +
-        themes[(i + 1) % 6].id +
+        themes[(i + 1) % themes.length].id +
         "&view=" +
         (view === "home" ? "" : view)
       }
     >
-      Compare ↗
+      比较主题 ↗
     </a>
-    <a href={"/elements/?theme=" + theme.id}>Collect elements ↗</a>
+    <a href={"/elements/?theme=" + theme.id}>收藏设计元素 ↗</a>
   </details>
 </Page>
 <style>

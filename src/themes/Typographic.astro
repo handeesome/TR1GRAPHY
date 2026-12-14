@@ -1,0 +1,383 @@
+---
+import Nav from "./Nav.astro";
+import Photo from "../components/Photo.astro";
+import { series, type ThemeProps } from "../data/series";
+import { edition, number } from "./edition";
+const { view, project: p } = Astro.props as ThemeProps;
+const { link, next, date } = edition("t14", p);
+---
+
+<main>
+ <Nav view={view} id="t14" index="索引" title="作品目录　/　2026"/>
+ {view==="home" ? (
+   <section class="titles">
+    {series.map((s,i)=><div class="entry">
+     <button data-title aria-expanded="false" aria-controls={s.id}>
+       <small>{number(i+1)}</small><span>{s.title}</span>
+     </button>
+     <a class="reveal" id={s.id} href={link(s.id)} hidden>
+       <Photo photo={s.cover} sizes="(max-width:700px) 44vw,26vw"/>
+       <span>{s.date.replaceAll("-",".")}<br/>查看组照 ↗</span>
+     </a>
+    </div>)}
+    <aside>01 — 08<i>作品精选</i><b>↘</b></aside>
+   </section>
+ ) : view==="index" ? (
+  <section class="list">
+    {series.map((s,i)=><a href={link(s.id)} class="entry">
+     <small>{number(i+1)}</small><span>{s.title}</span>
+     <em>{s.category}</em><time>{s.date}</time>
+    </a>)}
+  </section>
+ ) : view==="about" ? (
+  <section class="typeinfo">
+    <h1>TR1GRAPHY<br/><i>摄影</i><br/><span lang="zh-Hant">褶。</span></h1>
+    <p>八组作品<br/>七十二张照片<br/>2026</p>
+    <a href={link("index")}>查看索引 ↗</a>
+  </section>
+ ) : (
+  <article>
+    <header class={"entry face-"+p.id}><h1>{p.title}</h1>
+      <p>{p.category}<br/>{date}</p></header>
+    <section class="images">
+     {p.photos.map((photo,i)=><figure>
+       <span>{number(i+1)}</span><Photo photo={photo} eager={!i} sizes="54vw"/>
+     </figure>)}
+    </section>
+    <a class="end" href={link(next.id)}>{next.title} ↗</a>
+  </article>
+ )}
+</main>
+<script>
+  const titles = document.querySelector<HTMLElement>(".titles");
+  if (titles) {
+    const buttons = Array.from(titles.querySelectorAll<HTMLButtonElement>("[data-title]"));
+    const preview = (current?: HTMLButtonElement) => {
+      buttons.forEach((b) => {
+        b.setAttribute("aria-expanded", String(b === current));
+        (b.nextElementSibling as HTMLAnchorElement).hidden = b !== current;
+      });
+    };
+    buttons.forEach((b) => {
+      b.onpointerenter = (e) => {
+        if (e.pointerType === "mouse" && matchMedia("(min-width: 761px)").matches) preview(b);
+      };
+      b.onfocus = () => {
+        if (b.matches(":focus-visible")) preview(b);
+      };
+      b.onclick = (e) => {
+        if (
+          e.detail === 0 ||
+          matchMedia("(min-width: 761px) and (hover:hover)").matches ||
+          b.getAttribute("aria-expanded") === "true"
+        )
+          (b.nextElementSibling as HTMLAnchorElement).click();
+        else preview(b);
+      };
+    });
+    titles.onpointerleave = (e) => {
+      if (e.pointerType === "mouse" && !titles.matches(":focus-within")) preview();
+    };
+    titles.addEventListener("focusout", (e) => {
+      if (!titles.contains(e.relatedTarget as Node)) preview();
+    });
+    titles.onkeydown = (e) => {
+      if (e.key === "Escape") {
+        (titles.querySelector('[aria-expanded="true"]') as HTMLButtonElement)?.focus();
+        preview();
+      }
+    };
+  }
+</script>
+<style>
+  main {
+    background: #f2f0dd;
+    min-height: 100svh;
+    color: #171716;
+    padding: 0 3vw 75px;
+    --nav-height: 52px;
+  }
+  .titles {
+    position: relative;
+    padding: 1vh 0 2vh;
+    border-bottom: 1px solid;
+  }
+  main:has(.titles) {
+    padding-bottom: 3vh;
+  }
+  .entry {
+    --face: 690 7.15vw/1 var(--sans);
+    --x: 2vw;
+    --tracking: -0.06em;
+  }
+  .entry:nth-child(2),
+  .face-P02 {
+    --face: 400 6.05vw/1 var(--zh);
+    --x: 17vw;
+    --tracking: 0.21em;
+  }
+  .entry:nth-child(3),
+  .face-P03 {
+    --face: italic 880 6.9vw/1 var(--sans);
+    --tracking: -0.045em;
+  }
+  .entry:nth-child(4),
+  .face-P04 {
+    --face: 400 5.8vw/1 var(--zh);
+    --x: 8vw;
+    --tracking: 0.1em;
+  }
+  .entry:nth-child(5),
+  .face-P05 {
+    --face: italic 6.9vw/1 var(--serif);
+    --x: 10vw;
+  }
+  .entry:nth-child(6),
+  .face-P06 {
+    --face: 700 4vw/1 "Arial Narrow", var(--sans);
+  }
+  .entry:nth-child(7),
+  .face-P07 {
+    --face: 400 6.1vw/1 var(--serif);
+  }
+  .entry:nth-child(8),
+  .face-P08 {
+    --face: 780 5.6vw/1 "Microsoft JhengHei", sans-serif;
+    --x: 23vw;
+    --tracking: 0;
+  }
+  button,
+  .list a {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    min-height: 10.65svh;
+    width: 66%;
+  }
+  button span,
+  .list span,
+  h1 {
+    font: var(--face);
+    letter-spacing: var(--tracking);
+    word-spacing: 0.075em;
+    margin-left: var(--x);
+  }
+  small {
+    font: clamp(10px, 1vw, 16px) var(--mono);
+    width: 3vw;
+    flex: none;
+  }
+  aside,
+  .reveal {
+    position: absolute;
+    top: 6%;
+    left: 67%;
+    width: 30%;
+  }
+  aside {
+    left: 82%;
+    width: 18%;
+    font-size: 2vw;
+  }
+  aside i {
+    font: italic 1.5vw var(--serif);
+    display: block;
+  }
+  aside b {
+    font: 300 8vw var(--sans);
+  }
+  .titles:has([aria-expanded="true"]) aside {
+    display: none;
+  }
+  .titles:has([aria-expanded="true"]) button {
+    color: #777562;
+  }
+  .titles button[aria-expanded="true"],
+  .list a:hover,
+  .end:hover {
+    color: #c53018;
+  }
+  .reveal {
+    font: 13px/1.55 var(--mono);
+    animation: reveal 0.24s ease-out;
+  }
+  .reveal :global(img) {
+    max-height: 64svh;
+    width: auto;
+    margin-bottom: 12px;
+    object-fit: contain;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.25;
+      transform: translateY(6px);
+    }
+  }
+  .list a {
+    width: 100%;
+    border-bottom: 1px solid;
+    padding: 1.4vw 0;
+  }
+  .list span {
+    font-size: 4.5vw;
+    flex: 1;
+    margin-left: 0;
+  }
+  .list time,
+  .list em {
+    font: 1.1vw var(--mono);
+    width: 13vw;
+    text-align: right;
+  }
+  .typeinfo {
+    padding: 6vh 0;
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+  }
+  .typeinfo h1 {
+    font: 750 10vw/0.96 var(--sans);
+    letter-spacing: -0.065em;
+    margin: 0;
+    color: #c53018;
+  }
+  .typeinfo i {
+    font: italic 11vw var(--serif);
+    color: #111;
+  }
+  .typeinfo h1 span {
+    font-family: var(--zh);
+  }
+  .typeinfo p,
+  .typeinfo a {
+    font-size: 2vw;
+  }
+  article header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 5vh 0;
+    border-bottom: 1px solid;
+    padding-bottom: 4vh;
+  }
+  h1 {
+    margin: 0;
+    font-size: 8vw;
+    max-width: 75%;
+    overflow-wrap: anywhere;
+  }
+  article p {
+    font: 14px/1.6 var(--mono);
+    text-align: right;
+  }
+  figure {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 4vw;
+    padding: 4vw 0 7vw;
+    border-bottom: 1px solid;
+  }
+  figure:nth-child(even) {
+    flex-direction: row-reverse;
+  }
+  figure span {
+    font: 650 24vw/0.8 var(--sans);
+    letter-spacing: -0.08em;
+    color: #c53018;
+  }
+  figure :global(img) {
+    width: 52%;
+    max-height: 80svh;
+    object-fit: contain;
+  }
+  .end {
+    display: block;
+    font: italic 6vw var(--serif);
+    margin-top: 5vh;
+  }
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .titles {
+      padding: 3vh 0;
+    }
+    button {
+      width: 100%;
+      min-height: 10svh;
+    }
+    aside {
+      display: none;
+    }
+    small {
+      width: 6vw;
+    }
+    button span {
+      font-size: 10.7vw;
+      margin-left: 0;
+    }
+    .entry:nth-child(even) button span {
+      margin-left: auto;
+    }
+    .entry:nth-child(6) button span {
+      font-size: 6.3vw;
+      margin-left: 0;
+    }
+    .titles:has([aria-expanded="true"]) button {
+      min-height: 7.6svh;
+    }
+    .titles:has([aria-expanded="true"]) button span {
+      font-size: 8vw;
+    }
+    .titles:has([aria-expanded="true"]) .entry:nth-child(6) span {
+      font-size: 6vw;
+    }
+    .reveal:not([hidden]) {
+      position: static;
+      display: flex;
+      gap: 4vw;
+      width: auto;
+      align-items: end;
+      margin: 1vh 0 1vh 6vw;
+      font-size: 12px;
+    }
+    .reveal :global(img) {
+      width: 44vw;
+      max-height: 27svh;
+      margin: 0;
+      object-position: left bottom;
+    }
+    .list span {
+      font-size: 6vw;
+    }
+    .list em {
+      display: none;
+    }
+    .list time {
+      font-size: 11px;
+      width: 22vw;
+    }
+    .typeinfo {
+      display: block;
+    }
+    .typeinfo p,
+    .typeinfo a {
+      font-size: 5vw;
+      margin-top: 6vh;
+    }
+    article header {
+      display: block;
+    }
+    article p {
+      text-align: left;
+      margin-top: 2vh;
+    }
+    h1 {
+      max-width: 100%;
+      font-size: 11vw;
+    }
+    figure span {
+      font-size: 15vw;
+    }
+    figure :global(img) {
+      width: 72%;
+    }
+  }
+</style>

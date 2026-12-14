@@ -25,24 +25,24 @@ const next =
     <a class="brand06" href={link("home")}>
       <i></i> TR1GRAPHY
     </a>
-    <nav aria-label="Exhibition">
+    <nav aria-label="互动展览">
       <a
         href={link("home")}
         aria-current={view === "home" ? "page" : undefined}
       >
-        Stack
+        照片堆
       </a>
       <a
         href={link("index")}
         aria-current={view === "index" ? "page" : undefined}
       >
-        Index
+        索引
       </a>
       <a
         href={link("about")}
         aria-current={view === "about" ? "page" : undefined}
       >
-        Info
+        关于
       </a>
     </nav>
   </header>
@@ -52,7 +52,7 @@ const next =
         {series.map((p, i) => (
           <a
             href={link(p.id)}
-            aria-label={"Open " + p.title}
+            aria-label={"打开" + p.title}
             tabindex={i === first ? 0 : -1}
             data-offset={((i - first + 12) % 8) - 4}
             data-name={p.title}
@@ -66,13 +66,13 @@ const next =
         ))}
       </div>
       <div class="controls">
-        <button aria-label="Previous project" data-step="-1">
+        <button aria-label="上一组" data-step="-1">
           ←
         </button>
         <span class="readout">
           <b>{num(first + 1)}</b> / {num(series.length)}
         </span>
-        <button aria-label="Next project" data-step="1">
+        <button aria-label="下一组" data-step="1">
           →
         </button>
       </div>
@@ -80,13 +80,13 @@ const next =
         <a href={link(series[first].id)}>{series[first].title}</a>
       </h1>
       <a class="enter" href={link(series[first].id)}>
-        Enter series ↗
+        查看组照 ↗
       </a>
     </section>
   ) : view === "index" ? (
     <section class="contact">
       <h1>
-        Index <sup>{num(series.length)}</sup>
+        索引 <sup>{num(series.length)}</sup>
       </h1>
       <div class="grid06">
         {series.map((p, i) => (
@@ -107,20 +107,16 @@ const next =
   ) : view === "about" ? (
     <section class="info">
       <h1>
-        In the
-        <br />
-        interval.
+        间隙之间
       </h1>
       <div>
         <p>
-          TR1GRAPHY is a photographic practice tracing the spaces between sound
-          and silence, people and objects.
+          TR1GRAPHY 用照片记录声音与寂静、人与物之间的距离。
         </p>
         <p>
-          Choose a stack to enter the exhibition. Use the arrow keys or swipe
-          through a sequence. Select an image for a closer look.
+          选一组照片进入展览。用方向键或滑动浏览，点按照片放大查看。
         </p>
-        <a href={link("index")}>Project index ↗</a>
+        <a href={link("index")}>作品索引 ↗</a>
       </div>
     </section>
   ) : (
@@ -129,7 +125,7 @@ const next =
         <h1>{project.title}</h1>
         <time datetime={project.date}>{project.date}</time>
       </div>
-      <div class="reel" tabindex="0" aria-label="Photographs">
+      <div class="reel" tabindex="0" aria-label="照片">
         {project.photos.map((photo, i) => (
           <figure>
             <Photo
@@ -141,18 +137,18 @@ const next =
         ))}
       </div>
       <div class="controls">
-        <button data-step="-1" aria-label="Previous photograph">
+        <button data-step="-1" aria-label="上一张">
           ←
         </button>
         <span class="readout" aria-live="polite">
           <b>01</b> / {num(project.photos.length)}
         </span>
-        <button data-step="1" aria-label="Next photograph">
+        <button data-step="1" aria-label="下一张">
           →
         </button>
       </div>
       <a class="enter" href={link(next.id)}>
-        Next series ↗
+        下一组 ↗
       </a>
     </section>
   )}

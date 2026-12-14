@@ -25,30 +25,30 @@ const first = series.findIndex((p) => p.id === "P08");
     <a href={link("home")} class="signature">
       TR1GRAPHY
     </a>
-    <nav aria-label="Gallery">
+    <nav aria-label="画廊">
       <a
         href={link("home")}
         aria-current={view === "home" ? "page" : undefined}
       >
-        Selections
+        精选
       </a>
       <a
         href={link("index")}
         aria-current={view === "index" ? "page" : undefined}
       >
-        Works
+        作品
       </a>
       <a
         href={link("about")}
         aria-current={view === "about" ? "page" : undefined}
       >
-        About
+        关于
       </a>
     </nav>
   </header>
   {view === "home" ? (
     <section class="selection">
-      <h1 class="sr">Selected diptychs</h1>
+      <h1 class="sr">双联作品精选</h1>
       <div class="pairing" aria-live="polite">
         {series.map((p, i) => (
           <a
@@ -72,22 +72,22 @@ const first = series.findIndex((p) => p.id === "P08");
               />
             </div>
             <div class="caption">
-              <span class="small">No. {number(i + 1)}</span>
+              <span class="small">第 {number(i + 1)} 组</span>
               <span class="subject">{p.title}</span>
-              <span class="explore">View series ↗</span>
+              <span class="explore">查看组照 ↗</span>
             </div>
           </a>
         ))}
       </div>
       <div class="turn">
-        <button type="button" aria-label="Previous diptych">
+        <button type="button" aria-label="上一组双联图">
           ←
         </button>
         <span class="small">
           <span data-count>{number(first + 1)}</span>　/　
           {number(series.length)}
         </span>
-        <button type="button" aria-label="Next diptych">
+        <button type="button" aria-label="下一组双联图">
           →
         </button>
       </div>
@@ -95,7 +95,7 @@ const first = series.findIndex((p) => p.id === "P08");
   ) : view === "index" ? (
     <section class="works">
       <h1>
-        Selected works <sup>{number(series.length)}</sup>
+        作品精选 <sup>{number(series.length)}</sup>
       </h1>
       <div class="wall">
         {series.map((p, i) => (
@@ -112,13 +112,11 @@ const first = series.findIndex((p) => p.id === "P08");
     <section class="bio">
       <div>
         <h1>TR1GRAPHY</h1>
-        <p>Photographer &amp; visual storyteller</p>
+        <p>摄影与影像叙事</p>
         <p>
-          A hand leaves the page. A singer pauses between lines. I look for the
-          gestures that hold a moment together, from rehearsal rooms to book
-          fairs.
+          手刚离开书页，歌手在两句歌词之间停顿。从排练厅到书展，我寻找这样的瞬间。
         </p>
-        <a href={link("index")}>Selected works ↗</a>
+        <a href={link("index")}>作品精选 ↗</a>
       </div>
       <Photo photo={series[1].photos[1]} sizes="40vw" eager />
     </section>
@@ -138,11 +136,11 @@ const first = series.findIndex((p) => p.id === "P08");
             sizes="(max-width: 700px) 87vw, 50vw"
             eager={i === 0}
           />
-          <figcaption class="small">Plate {number(i + 1)}</figcaption>
+          <figcaption class="small">图版 {number(i + 1)}</figcaption>
         </figure>
       ))}
       <a href={link(next.id)} class="continue">
-        <span class="small">Next series</span>
+        <span class="small">下一组</span>
         {next.title} →
       </a>
     </section>

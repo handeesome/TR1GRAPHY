@@ -11,6 +11,13 @@ for (const [width, height] of [
 ]) {
   test("Studio review " + width, async ({ page }) => {
     test.setTimeout(300000);
+    // A fresh checkout has no local reference stills. Keep third-party requests
+    // out of the showroom audit while exercising the default preview layout.
+    await page.route("https://**/*", (route) =>
+      route.request().isNavigationRequest()
+        ? route.fulfill({ contentType: "text/html", body: "<p>Reference</p>" })
+        : route.continue(),
+    );
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
@@ -41,6 +48,12 @@ for (const [width, height] of [
         );
       });
       if (path === "/") {
+        // Offscreen rows use lazy iframes. Load them for the full-page capture.
+        await page
+          .locator("iframe")
+          .evaluateAll((frames) =>
+            frames.forEach((f) => f.setAttribute("loading", "eager")),
+          );
         for (const frame of page.frames().slice(1)) {
           await frame.waitForSelector("body > :not(script)", {
             state: "attached",
@@ -128,7 +141,7 @@ test("Notes, bookmarks, export and comparison", async ({ page }) => {
     ["elements", "E1"],
     ["interactions", "PCS-01"],
   ]) {
-    await page.goto("/" + path + "/");
+    await page.goto("/" + path + "/" + (path === "research" ? "?view=list" : ""));
     await page.locator('[data-save="' + id + '"] [data-star]').click();
   }
   await page.goto("/direction/");
@@ -145,7 +158,7 @@ test("Notes, bookmarks, export and comparison", async ({ page }) => {
   await page.screenshot({ path: "screenshots/studio/direction-sample.png" });
   await page.goto("/compare/");
   await page.locator("#project").selectOption("P08");
-  await page.getByLabel("Left theme").selectOption("t03");
+  await page.getByLabel("左侧主题").selectOption("t03");
   await page.locator("#device").selectOption("mobile");
   await expect(
     page
@@ -234,8 +247,8 @@ test("Theme navigation and Compare open real project registers", async ({
   await page.goto("/compare/");
   await page.selectOption("#project", "index");
   for (let i = 0; i < themes.length; i += 2) {
-    await page.getByLabel("Left theme").selectOption(themes[i].id);
-    await page.getByLabel("Right theme").selectOption(themes[i + 1].id);
+    await page.getByLabel("左侧主题").selectOption(themes[i].id);
+    await page.getByLabel("右侧主题").selectOption(themes[i + 1].id);
     for (const j of [0, 1]) {
       const id = themes[i + j].id;
       const frame = page.locator("article iframe").nth(j);

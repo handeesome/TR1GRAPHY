@@ -5,7 +5,7 @@ const { view, project } = Astro.props as ThemeProps;
 const entries = [...series].sort((a, b) => b.date.localeCompare(a.date));
 const latest = entries[0];
 const stamp = (iso: string) =>
-  new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", {
+  new Date(iso + "T00:00:00Z").toLocaleDateString("zh-CN", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -17,15 +17,15 @@ const older = entries[(position + 1) % entries.length];
 ---
 
 <div class="journal">
-  <nav aria-label="Journal">
+  <nav aria-label="影像日记">
     <a class="pen" href={go("home")}>
       TR1GRAPHY
     </a>
     <a href={go("index")} aria-current={view === "index" ? "page" : undefined}>
-      Calendar
+      日历
     </a>
     <a href={go("about")} aria-current={view === "about" ? "page" : undefined}>
-      About
+      关于
     </a>
   </nav>
   {view === "home" ? (
@@ -33,7 +33,7 @@ const older = entries[(position + 1) % entries.length];
       <div class="leaf">
         <div class="opening">
           <h1>
-            Field <i>notes</i>
+            现场笔记
           </h1>
           <time>{stamp(latest.date)}</time>
           <a href={go(latest.id)}>
@@ -43,7 +43,7 @@ const older = entries[(position + 1) % entries.length];
             書攤前，有人站著讀，有人坐下來。翻頁的手，也成了書的一部分。
           </p>
           <a class="underline" href={go(latest.id)}>
-            Read the entry ↗
+            阅读全文 ↗
           </a>
         </div>
         <a class="prints" href={go(latest.id)} aria-label={latest.title}>
@@ -64,7 +64,7 @@ const older = entries[(position + 1) % entries.length];
         </a>
       </div>
       <section>
-        <h2>Earlier entries</h2>
+        <h2>往期日记</h2>
         <div class="previous">
           {entries.slice(1, 4).map((entry) => (
             <a href={go(entry.id)}>
@@ -75,19 +75,19 @@ const older = entries[(position + 1) % entries.length];
           ))}
         </div>
         <a class="underline" href={go("index")}>
-          Entire calendar ↗
+          完整日历 ↗
         </a>
       </section>
     </>
   ) : view === "index" ? (
     <section class="months">
       <h1>
-        Calendar <i>2026</i>
+        日历 <i>2026</i>
       </h1>
       {entries.map((entry, i) => (
         <div class="month">
           {entry.date.slice(0, 7) !== entries[i - 1]?.date.slice(0, 7) && (
-            <h2>{stamp(entry.date).split(" ")[1]}</h2>
+            <h2>{Number(entry.date.slice(5, 7)) + "月"}</h2>
           )}
           <a href={go(entry.id)}>
             <time>{entry.date.slice(-2)}</time>
@@ -101,16 +101,14 @@ const older = entries[(position + 1) % entries.length];
   ) : view === "about" ? (
     <section class="bio">
       <h1>
-        About <i>the journal</i>
+        关于日记
       </h1>
       <Photo photo={series[7].cover} sizes="60vw" />
       <p>
-        TR1GRAPHY is a photographer and visual storyteller. This journal gathers
-        eight sets of photographs from 2026. Read back from December, through
-        book fairs and rehearsals, to the textures of the ground in February.
+        这本日记收录了 TR1GRAPHY 在 2026 年的八组作品。从十二月往回翻，经过书展和排练现场，回到二月地表的纹路。
       </p>
       <a class="underline" href={go("index")}>
-        Choose a date ↗
+        选择日期 ↗
       </a>
     </section>
   ) : (
@@ -134,7 +132,7 @@ const older = entries[(position + 1) % entries.length];
       </div>
       <footer>
         <a href={go(older.id)}>
-          {position === entries.length - 1 ? "Latest" : "Earlier"} entry ·{" "}
+          {position === entries.length - 1 ? "最新一篇" : "上一篇"} ·{" "}
           {stamp(older.date)}
           <h2>{older.title} ↗</h2>
         </a>

@@ -1,0 +1,455 @@
+---
+import Nav from "./Nav.astro";
+import Photo from "../components/Photo.astro";
+import { series, type ThemeProps } from "../data/series";
+import { edition, number } from "./edition";
+const { view, project: p } = Astro.props as ThemeProps;
+const { link, next, date } = edition("t17", p);
+const motifs = [
+  {
+    name: "手势",
+    frames: [
+      [2, 7],
+      [7, 8],
+      [2, 2],
+      [3, 6],
+      [4, 4],
+      [6, 6],
+      [1, 8],
+    ],
+  },
+  {
+    name: "纸张",
+    frames: [
+      [7, 3],
+      [2, 3],
+      [1, 5],
+      [4, 3],
+      [1, 9],
+      [6, 8],
+      [7, 9],
+    ],
+  },
+  {
+    name: "光影",
+    frames: [
+      [5, 9],
+      [7, 5],
+      [4, 8],
+      [6, 5],
+      [5, 2],
+      [3, 2],
+      [5, 5],
+    ],
+  },
+];
+---
+
+<main>
+ <Nav id="t17" view={view} index="系列" title="视觉图集" />
+ {view==="home" ? (
+  <section data-atlas>
+   <nav aria-label="图集母题">
+    {motifs.map((m,i)=><button data-motif={i} aria-pressed={i===0}><span>0{i+1} / </span>{m.name}</button>)}
+   </nav>
+   {motifs.map((m,i)=>
+    <div class="board" hidden={i!==0}>
+     {m.frames.map(([project,frame],j)=>{
+       const s=series[project-1],ph=s.photos[frame-1];
+       return <div class={"tile t"+j}>
+         <button data-source={ph.id} aria-expanded="false" aria-controls={i+"-"+ph.id}>
+           <Photo photo={ph} sizes="24vw" eager={i===0}/>
+           <span>{s.id} / {number(frame)}</span>
+         </button>
+         <a class="source" id={i+"-"+ph.id} hidden href={link(s.id)+"#via-"+i+"-"+frame}>
+          <em>{s.title}</em>
+          <small>{s.id} / {number(frame)}　{ s.date }</small>
+          <strong>查看组照 ↗</strong>
+         </a>
+       </div>
+     })}
+     <div class="legend">0{i+1}　/　07 张照片</div>
+    </div>
+   )}
+  </section>
+ ) : view==="index" ? (
+  <section class="directory">
+   {series.map(s=><a href={link(s.id)}><small>{s.id} / 09</small><em>{s.title}</em>
+     <div>{s.photos.slice(0,4).map(photo=><Photo photo={photo} sizes="10vw"/>)}</div>
+   </a>)}
+  </section>
+ ) : view==="about" ? (
+  <section class="story"><h1>视觉图集</h1>
+   <p>一只手翻开书页，<br/>另一只手托着节目单，<br/>还有一只手拨动琴弦。</p>
+   <div>{motifs[0].frames.slice(0,4).map(([s,n])=><Photo photo={series[s-1].photos[n-1]} sizes="20vw"/>)}</div>
+   <a href={link()}>TR1GRAPHY　/　浏览图集 ↗</a>
+  </section>
+ ) : (
+  <article>
+   <a class="return" href={link()}>← 视觉图集</a>
+   <h1>{p.title}</h1><small>{p.id}　/　{date}</small>
+   <div class="sequence">
+    {p.photos.map((photo,i)=><figure data-plate={i+1}>
+     <Photo photo={photo} eager={!i}/><figcaption>{p.id} / {number(i+1)}</figcaption>
+    </figure>)}
+   </div>
+   <a class="end" href={link(next.id)}>{next.title} →</a>
+   {motifs.map((m,i)=>m.frames.filter(([s])=>series[s-1]===p).map(([,n])=>
+    <a hidden data-via={"#via-"+i+"-"+n} href={link()+"#motif-"+i+"-"+p.id+"-"+n}>← 回到「{m.name}」</a>))}
+  </article>
+ )}
+</main>
+<script>
+  const atlas = document.querySelector<HTMLElement>("[data-atlas]");
+  if (atlas) {
+    const picks = Array.from(atlas.querySelectorAll<HTMLButtonElement>("[data-motif]"));
+    const boards = Array.from(atlas.querySelectorAll<HTMLElement>(".board"));
+    const select = (i: number, id = "") => {
+      picks.forEach((b, n) => {
+        b.setAttribute("aria-pressed", String(n === i));
+        boards[n].hidden = n !== i;
+        boards[n].querySelectorAll<HTMLButtonElement>("[data-source]").forEach((btn) => {
+          const on = n === i && id === btn.dataset.source;
+          btn.setAttribute("aria-expanded", String(on));
+          (btn.nextElementSibling as HTMLElement).hidden = !on;
+        });
+      });
+      history.replaceState(null, "", "#motif-" + i + (id ? "-" + id : ""));
+    };
+    picks.forEach((b, i) => {
+      b.onclick = () => select(i);
+      boards[i].querySelectorAll<HTMLButtonElement>("[data-source]").forEach((btn) => {
+        btn.onclick = () =>
+          select(i, btn.getAttribute("aria-expanded") === "true" ? "" : btn.dataset.source);
+      });
+    });
+    const hash = location.hash.match(/^#motif-([0-2])(?:-(P0[1-8]-[1-9]))?$/);
+    if (hash) select(+hash[1], hash[2]);
+    atlas.onkeydown = (e) => {
+      if (e.key === "Escape") {
+        const button = atlas.querySelector<HTMLButtonElement>("[aria-expanded=true]");
+        button?.click();
+        button?.focus();
+      }
+    };
+  }
+  const origin = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-via]")).find(
+    (a) => a.dataset.via === location.hash,
+  );
+  if (origin) {
+    document.querySelector(".return")!.replaceWith(origin);
+    origin.className = "return";
+    origin.hidden = false;
+    const plate = document.querySelector<HTMLElement>(
+      '[data-plate="' + location.hash.slice(-1) + '"]',
+    )!;
+    plate.classList.add("selected");
+    plate.scrollIntoView({ block: "center" });
+  }
+</script>
+<style>
+  main {
+    min-height: 100svh;
+    color: #f5f5ee;
+    background: #191a19;
+    padding: 0 3vw 90px;
+    --lime: #ccff6d;
+    --nav-font: 13px var(--mono);
+    --nav-rule: 0;
+    --nav-height: 46px;
+    font: 13px var(--mono);
+  }
+  main:has(.board) {
+    padding-bottom: 0;
+  }
+  nav {
+    display: flex;
+    gap: 3vw;
+    align-items: baseline;
+  }
+  nav button {
+    color: #b1b3a8;
+    font: italic clamp(22px, 2vw, 40px) var(--serif);
+    min-height: 44px;
+  }
+  nav span {
+    font: normal 0.6em var(--zh);
+  }
+  nav [aria-pressed="true"],
+  h1,
+  .end {
+    font:
+      italic 6vw/0.98 var(--serif),
+      var(--zh);
+    color: inherit;
+    letter-spacing: -0.05em;
+  }
+  .board {
+    position: relative;
+    width: min(100%, 151svh);
+    aspect-ratio: 1.83;
+    margin: auto;
+  }
+  .tile button {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    text-align: left;
+  }
+  .tile :global(img) {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .tile button[aria-expanded="true"] :global(img),
+  .selected :global(img) {
+    outline: 1px solid var(--lime);
+    outline-offset: 4px;
+  }
+  .tile button:hover,
+  .tile [aria-expanded="true"],
+  .legend,
+  strong,
+  .return,
+  .directory a:hover,
+  .selected,
+  small,
+  .end:hover,
+  nav button:hover {
+    color: var(--lime);
+  }
+  .t0 {
+    --x: 2%;
+    --y: 12%;
+    --w: 15%;
+  }
+  .t1 {
+    --x: 18%;
+    --y: 26%;
+    --w: 9%;
+  }
+  .t2 {
+    --x: 7%;
+    --y: 59%;
+    --w: 9%;
+  }
+  .t3 {
+    --x: 29%;
+    --y: 0%;
+    --w: 18%;
+  }
+  .t4 {
+    --x: 52%;
+    --y: 15%;
+    --w: 24%;
+  }
+  .t5 {
+    --x: 78%;
+    --y: 3%;
+    --w: 12%;
+  }
+  .t6 {
+    --x: 79%;
+    --y: 52%;
+    --w: 15%;
+  }
+  .source {
+    position: absolute;
+    left: 25%;
+    top: 59%;
+    width: 26%;
+    animation: reveal 0.25s ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.2;
+    }
+  }
+  em {
+    font:
+      italic 3vw/1 var(--serif),
+      var(--zh);
+  }
+  small,
+  strong {
+    display: block;
+    margin-top: 12px;
+  }
+  .legend {
+    position: absolute;
+    bottom: 4%;
+    left: 1%;
+    font-size: 11px;
+  }
+  .directory a {
+    border-top: 1px solid #60625e;
+    display: grid;
+    grid-template-columns: 12% 50% 38%;
+    align-items: center;
+    padding: 1.5vw 0;
+  }
+  .directory div,
+  .story div {
+    display: flex;
+    align-items: center;
+    gap: 0.6vw;
+  }
+  .directory :global(img) {
+    width: 22%;
+  }
+  .story {
+    padding: 5vw;
+  }
+  .story p {
+    font: 3vw/1.2 var(--serif);
+    margin: 4vw 0;
+  }
+  .story div {
+    margin-bottom: 4vw;
+  }
+  .story :global(img) {
+    width: 22%;
+  }
+  .return {
+    position: sticky;
+    display: inline-block;
+    top: 8px;
+    background: #191a19;
+    padding: 14px 6px;
+    margin-bottom: 2vw;
+    z-index: 2;
+  }
+  .sequence {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    align-items: center;
+    gap: 5vw 2vw;
+    margin: 4vw 0;
+  }
+  figure {
+    grid-column: span 5;
+  }
+  figure:nth-child(3n + 2) {
+    grid-column: span 3;
+    align-self: end;
+  }
+  figure:nth-child(3n) {
+    grid-column: span 4;
+    align-self: start;
+  }
+  figure:nth-child(4),
+  figure:nth-child(8) {
+    grid-column: span 3;
+  }
+  figure:nth-child(5) {
+    grid-column: span 5;
+  }
+  figure :global(img) {
+    width: 100%;
+  }
+  figcaption {
+    margin-top: 10px;
+  }
+  @media (max-width: 900px) and (orientation: portrait), (max-width: 700px) {
+    main {
+      padding-inline: 4vw;
+      font-size: 11px;
+    }
+    nav {
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav button {
+      font-size: 5vw;
+    }
+    nav [aria-pressed="true"],
+    h1,
+    .end {
+      font-size: 10vw;
+    }
+    .board {
+      margin-top: 2vh;
+      aspect-ratio: 0.53;
+      width: min(100%, 42svh);
+    }
+    .t0 {
+      --x: 0%;
+      --y: 0%;
+      --w: 35%;
+    }
+    .t1 {
+      --x: 39%;
+      --y: 6%;
+      --w: 22%;
+    }
+    .t2 {
+      --x: 73%;
+      --y: 1%;
+      --w: 26%;
+    }
+    .t3 {
+      --x: 6%;
+      --y: 32%;
+      --w: 31%;
+    }
+    .t4 {
+      --x: 48%;
+      --y: 26%;
+      --w: 50%;
+    }
+    .t5 {
+      --x: 0%;
+      --y: 65%;
+      --w: 33%;
+    }
+    .t6 {
+      --x: 41%;
+      --y: 70%;
+      --w: 39%;
+    }
+    .legend {
+      bottom: 2%;
+    }
+    main:has(.source:not([hidden])) {
+      padding-bottom: 150px;
+    }
+    .source {
+      position: fixed;
+      z-index: 2;
+      left: 0;
+      top: auto;
+      bottom: 0;
+      width: 100%;
+      background: #191a19f7;
+      border-top: 1px solid var(--lime);
+      padding: 4vw 5vw 5vw 24vw;
+      font-size: 13px;
+    }
+    main:has(.board) {
+      padding-bottom: 50px;
+    }
+    em,
+    .story p {
+      font-size: 6vw;
+    }
+    .directory a {
+      grid-template-columns: 18% 82%;
+      padding: 5vw 0;
+      gap: 3vw 0;
+    }
+    .directory div {
+      grid-column: 2;
+    }
+    .sequence {
+      grid-template-columns: 1fr 1fr;
+      gap: 8vw 4vw;
+    }
+    .sequence figure:nth-child(n) {
+      grid-column: auto;
+    }
+    .sequence figure:nth-child(3n + 1) {
+      grid-column: 1/-1;
+      width: 80%;
+    }
+  }
+</style>

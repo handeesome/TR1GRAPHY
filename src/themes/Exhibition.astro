@@ -16,12 +16,12 @@ const index = url("t02", "index");
       <a class="sign" href={home} aria-current="page">
         TR1GRAPHY
       </a>
-      <span class="subtitle">Photography exhibitions</span>
-      <nav aria-label="Exhibitions">
+      <span class="subtitle">摄影展览</span>
+      <nav aria-label="展览">
         <a href={index}>
-          Programme <sup>08</sup>
+          展览目录 <sup>08</sup>
         </a>
-        <a href={url("t02", "about")}>About</a>
+        <a href={url("t02", "about")}>关于</a>
       </nav>
     </header>
   </Colors>
@@ -38,23 +38,23 @@ const index = url("t02", "index");
       <a class="sign" href={home}>
         TR1GRAPHY
       </a>
-      <span class="subtitle">Photography exhibitions</span>
-      <nav aria-label="Exhibitions">
+      <span class="subtitle">摄影展览</span>
+      <nav aria-label="展览">
         <a href={index} aria-current={view === "index" ? "page" : undefined}>
-          Programme <sup>08</sup>
+          展览目录 <sup>08</sup>
         </a>
         <a
           href={url("t02", "about")}
           aria-current={view === "about" ? "page" : undefined}
         >
-          About
+          关于
         </a>
       </nav>
     </header>
     {view === "index" ? (
       <section class="programme">
         <h1>
-          Programme <span>2026</span>
+          展览目录 <span>2026</span>
         </h1>
         {series.map((p) => (
           <a
@@ -75,7 +75,7 @@ const index = url("t02", "index");
       </section>
     ) : view === "about" ? (
       <section class="about">
-        <div class="swatches" aria-label="Choose an exhibition">
+        <div class="swatches" aria-label="选择展览">
           {series.map((p) => (
             <a
               href={home + "#" + p.id}
@@ -88,21 +88,18 @@ const index = url("t02", "index");
         </div>
         <div>
           <h1>
-            Eight rooms.
+            八间展厅，
             <br />
-            One year.
+            一年光景。
           </h1>
           <p>
-            TR1GRAPHY is a photographic practice. These eight series follow the
-            movement of a hand across a page, the light on a singer’s face and
-            the lines in the ground.
+            这八组照片里，有划过书页的手、落在歌手脸上的光，还有地面的纹路。
           </p>
           <p>
-            Each room takes its colour from the photographs inside. Choose a
-            number to step into its light.
+            每间展厅的颜色都取自其中的照片。选择编号，走进展厅。
           </p>
           <a class="return" href={index}>
-            Exhibition programme　↗
+            展览目录　↗
           </a>
         </div>
       </section>
@@ -137,7 +134,7 @@ const index = url("t02", "index");
           href={url("t02", next.id)}
           style={{ background: next.color, color: next.ink }}
         >
-          <span>Next exhibition　/　{next.id.slice(1)}</span>
+          <span>下一场展览　/　{next.id.slice(1)}</span>
           <strong>{next.title} ↗</strong>
         </a>
       </article>

@@ -9,7 +9,7 @@ const { project } = Astro.props;
 
 <dialog class="viewer" aria-label={project.title}>
   <form method="dialog">
-    <button aria-label="Close viewer">✕</button>
+    <button aria-label="关闭大图">✕</button>
   </form>
   <div class="prints">
     {project.photos.map((ph) => (
@@ -19,9 +19,9 @@ const { project } = Astro.props;
     ))}
   </div>
   <div class="paging">
-    <button aria-label="Previous frame">←</button>
+    <button aria-label="上一张">←</button>
     <span aria-live="polite"></span>
-    <button aria-label="Next frame">→</button>
+    <button aria-label="下一张">→</button>
   </div>
 </dialog>
 <script>

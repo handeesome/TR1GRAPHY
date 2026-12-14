@@ -6,34 +6,34 @@ import { themes } from "../data/studio";
 import { series } from "../data/series";
 ---
 
-<Studio title="Compare themes">
+<Studio title="比较主题">
   <a class="under" slot="actions" href="/">
-    ← Showroom
+    ← 返回展厅
   </a>
   <div class="tools">
-    <select id="project" aria-label="Compare page">
-      <option value="">Homepages</option>
-      <option value="index">Project indexes</option>
+    <select id="project" aria-label="比较页面">
+      <option value="">首页</option>
+      <option value="index">作品索引</option>
       {series.map((s) => (
         <option value={s.id}>
           {s.id} · {s.title}
         </option>
       ))}
-      <option value="about">About pages</option>
+      <option value="about">关于页</option>
     </select>
-    <select id="device" aria-label="Device">
-      <option value="desktop">Desktop · 1280</option>
-      <option value="mobile">Mobile · 390</option>
+    <select id="device" aria-label="预览设备">
+      <option value="desktop">桌面 · 1280</option>
+      <option value="mobile">手机 · 390</option>
     </select>
   </div>
   <div class="grid">
     {[0, 1].map((i) => (
       <article>
         <div class="line">
-          <select aria-label={i ? "Right theme" : "Left theme"}>
+          <select aria-label={i ? "右侧主题" : "左侧主题"}>
             {themes.map((t, j) => (
               <option value={t.id} selected={i === j}>
-                {t.name}
+                {t.id.toUpperCase()} · {t.name}
               </option>
             ))}
           </select>
@@ -45,7 +45,7 @@ import { series } from "../data/series";
         </div>
         <Frame interactive href={themes[i].href} />
         <a href={themes[i].href} class="go">
-          Open full page ↗
+          打开完整页面 ↗
         </a>
       </article>
     ))}
@@ -102,7 +102,7 @@ import { series } from "../data/series";
       ) {
         if (iframe.getAttribute("src") !== address || event?.target === project)
           iframe.src = address;
-        iframe.title = "Preview " + address;
+        iframe.title = "预览 " + address;
         row.querySelector<HTMLAnchorElement>("a.go")!.href = address;
       }
       row

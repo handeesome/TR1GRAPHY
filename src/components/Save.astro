@@ -6,8 +6,8 @@ const { id } = Astro.props;
   <button
     type="button"
     data-star
-    aria-label={"Shortlist " + id}
-    title="Shortlist"
+    aria-label={"收藏 " + id}
+    title="收藏"
     aria-pressed="false"
   >
     <svg
@@ -24,8 +24,8 @@ const { id } = Astro.props;
   <button
     type="button"
     data-edit
-    aria-label={"Write note for " + id}
-    title="Write note"
+    aria-label={"添加笔记 " + id}
+    title="写笔记"
   >
     <svg
       viewBox="0 0 24 24"
@@ -65,8 +65,8 @@ const { id } = Astro.props;
   const key = "tr1graphy.direction.v1";
   const modal = document.createElement("dialog");
   modal.innerHTML =
-    '<form method="dialog"><button aria-label="Close">✕</button></form><h2></h2><label>Personal note<textarea rows="6" maxlength="1500" style="display:block;width:100%;resize:vertical;margin:12px auto;font:inherit;padding:10px"></textarea></label><form method="dialog"><input type="submit" value="Save note" style="background:#222;color:white;border:none;cursor:pointer;font:inherit;padding:10px 18px"></form><p>Saved in this browser only.</p>';
-  modal.setAttribute("aria-label", "Write a note");
+    '<form method="dialog"><button aria-label="关闭">✕</button></form><h2></h2><label>我的笔记<textarea rows="6" maxlength="1500" style="display:block;width:100%;resize:vertical;margin:12px auto;font:inherit;padding:10px"></textarea></label><form method="dialog"><input type="submit" value="保存笔记" style="background:#222;color:white;border:none;cursor:pointer;font:inherit;padding:10px 18px"></form><p>仅保存在当前浏览器中。</p>';
+  modal.setAttribute("aria-label", "写笔记");
   document.body.append(modal);
   const area = modal.querySelector("textarea")!;
   let id = "",
@@ -114,7 +114,7 @@ const { id } = Astro.props;
     try {
       localStorage.setItem(key, JSON.stringify(choices));
     } catch {
-      alert("Storage unavailable. Export My Direction before leaving.");
+      alert("浏览器无法保存，请在离开前导出收藏。");
     }
     render();
   }

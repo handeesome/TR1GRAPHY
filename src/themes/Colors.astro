@@ -29,7 +29,7 @@ const endings = [9, 8, 9, 9, 9, 9, 9, 6];
   data-rooms
   data-active={initial}
   style={{ "--wall": first.color, "--text": first.ink }}
-  aria-label="Project colours"
+  aria-label="项目配色"
 >
   <slot />
   <div class="displays" aria-live="polite">
@@ -138,7 +138,7 @@ const endings = [9, 8, 9, 9, 9, 9, 9, 6];
         </div>
         <div class="panel">
           <div class="tag">
-            Exhibition № {p.id.slice(1)} <span>/</span> {p.category}
+            展厅 № {p.id.slice(1)} <span>/</span> {p.category}
           </div>
           <h1
             lang={/[\u4e00-\u9fff]/.test(p.title) ? "zh-Hant" : "en"}
@@ -150,16 +150,16 @@ const endings = [9, 8, 9, 9, 9, 9, 9, 6];
           </h1>
           <div class="date">
             <time datetime={p.date}>{p.date.replaceAll("-", " / ")}</time>　·　
-            {p.photos.length} plates
+            {p.photos.length} 张
           </div>
           <a class="enter" href={url("t02", p.id)}>
-            Enter exhibition <span aria-hidden="true">↗</span>
+            进入展厅 <span aria-hidden="true">↗</span>
           </a>
         </div>
         {mode === 2 && (
           <div class="spine">
             <span>TR1GRAPHY</span>
-            <span>Vol. {p.id.slice(1)}</span>
+            <span>第 {p.id.slice(1)} 册</span>
           </div>
         )}
       </article>
@@ -167,7 +167,7 @@ const endings = [9, 8, 9, 9, 9, 9, 9, 6];
   </div>
   <div data-error role="status"></div>
   <div class="rail">
-    <div class="palette" role="group" aria-label="Select exhibition">
+    <div class="palette" role="group" aria-label="选择展览">
       {series.map((p, i) => (
         <button
           type="button"
@@ -185,14 +185,14 @@ const endings = [9, 8, 9, 9, 9, 9, 9, 6];
     <div class="steps">
       {mode === 3 && (
         <button class="replay" type="button" data-replay>
-          ↻ Replay
+          ↻ 重播
         </button>
       )}
-      <button type="button" data-step="-1" aria-label="Previous project">
+      <button type="button" data-step="-1" aria-label="上一组">
         ←
       </button>
       <span data-count>{first.id.slice(1)} / 08</span>
-      <button type="button" data-step="1" aria-label="Next project">
+      <button type="button" data-step="1" aria-label="下一组">
         →
       </button>
     </div>
@@ -240,7 +240,7 @@ const endings = [9, 8, 9, 9, 9, 9, 9, 6];
           if (tick === revision) {
             requested = current;
             root.querySelector("[data-error]")!.textContent =
-              "Image unavailable. Select again to retry.";
+              "图片加载失败，请重新选择。";
           }
           return;
         }

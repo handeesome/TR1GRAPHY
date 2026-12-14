@@ -1,0 +1,290 @@
+---
+import Nav from "./Nav.astro";
+import Photo from "../components/Photo.astro";
+import { series, type ThemeProps } from "../data/series";
+import { edition, number } from "./edition";
+const { view, project: p } = Astro.props as ThemeProps;
+const { link, next, date } = edition("t07", p);
+const lead = series[4];
+const [first, ...last] = lead.title.split(" ");
+---
+
+<main>
+  <Nav id="t07" view={view} index="作品索引" title="摄影　/　2026" />
+  {view==="home" ? (
+    <a class="cover" href={link(lead.id)}>
+      <strong>05</strong>
+      <Photo photo={lead.photos[1]} eager />
+      <aside><b>人像</b><span>图版 02<br/>共 9 张照片</span></aside>
+      <h1><span>{first}</span><span>{last.join(" ")}</span><time>{lead.date.replaceAll("-", ".")} ↗</time></h1>
+    </a>
+  ) : view==="index" ? (
+    <section class="register">
+      {series.map((s,i)=><a href={link(s.id)}>
+        <b>{number(i+1)}</b><h2>{s.title}</h2><Photo photo={s.cover} sizes="10vw" />
+        <time>{s.date}<br/>{s.category}</time><span>↗</span>
+      </a>)}
+    </section>
+  ) : view==="about" ? (
+    <section class="statement">
+      <b>褶</b><h1>TR1GRAPHY<br/>摄影</h1>
+      <p>8 组作品<br/>72 张照片<br/>2026</p>
+      <Photo photo={series[0].photos[5]} />
+      <p>从市集的摊位、演出的舞台到开阔的地面，记录人和他们留下的痕迹。<br/><br/><a href={link("index")}>作品索引 ↗</a></p>
+    </section>
+  ) : (
+    <section class="plates">
+      <aside><b>{p.id.slice(1)}</b><h1>{p.title}</h1><p>{date}<br/>{p.category}</p></aside>
+      <div>
+        {p.photos.map((photo,i)=><figure>
+          <Photo photo={photo} sizes="64vw" eager={i===0}/>
+          <figcaption>{number(i+1)} / 09</figcaption>
+        </figure>)}
+        <a href={link(next.id)}>{next.title} →</a>
+      </div>
+    </section>
+  )}
+</main>
+<style>
+  main {
+    background: #f3f3ef;
+    color: #161616;
+    padding: 0 3vw 76px;
+    min-height: 100svh;
+    --nav-rule: 5px solid;
+    letter-spacing: -0.04em;
+    --nav-logo: 740 20px var(--sans);
+  }
+  main:has(.cover) {
+    padding-bottom: 3vh;
+  }
+  .cover,
+  .cover h1,
+  .statement {
+    display: grid;
+    grid-template-columns: 43% 35% 22%;
+  }
+  .cover {
+    padding-top: 1vw;
+  }
+  strong,
+  .statement b,
+  .plates b {
+    font-size: min(30vw, 47vh);
+    line-height: 0.84;
+    color: #ef351b;
+    letter-spacing: -0.075em;
+    margin-left: -0.05em;
+  }
+  .cover :global(img) {
+    width: auto;
+    height: auto;
+    max-height: 68svh;
+    justify-self: start;
+  }
+  .cover aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-left: 1vw;
+    font-size: 1.65vw;
+  }
+  .cover aside span {
+    border-top: 2px solid;
+    padding: 8px 0 2vw;
+  }
+  .cover h1 {
+    grid-column: 1/-1;
+    border-block: 4px solid;
+    border-bottom-width: 2px;
+    margin-top: 1.4vw;
+    font: 680 8.25vw/1 var(--sans);
+    letter-spacing: -0.065em;
+    padding: 0.6vw 0 1vw;
+  }
+  .cover h1 span:first-child {
+    font-size: 9vw;
+  }
+  time {
+    font: 580 1.7vw var(--sans);
+    letter-spacing: -0.04em;
+  }
+  .cover time {
+    padding: 1vw;
+  }
+  .cover:hover h1,
+  .register a:hover,
+  .plates a:hover {
+    color: #df3214;
+  }
+  .register a {
+    display: grid;
+    grid-template-columns: 14% 51% 12% 19% 4%;
+    align-items: start;
+    border-bottom: 2px solid;
+    padding: 1vw 0;
+  }
+  .register h2,
+  .register b,
+  .register span {
+    font: 640 4.25vw/1 var(--sans);
+    letter-spacing: -0.055em;
+  }
+  .register b,
+  .register span {
+    color: #e93617;
+  }
+  .register :global(img) {
+    width: 68%;
+    max-height: 10vh;
+    object-fit: contain;
+    object-position: left top;
+  }
+  .statement {
+    row-gap: 3vw;
+    padding-top: 2vw;
+  }
+  .statement b {
+    font-size: 22vw;
+  }
+  .statement h1 {
+    font-size: 5vw;
+    letter-spacing: -0.07em;
+  }
+  .statement p {
+    font: 550 1.65vw/1.25 var(--sans);
+    padding-left: 1vw;
+  }
+  .statement :global(img) {
+    grid-column: 2;
+    width: 78%;
+  }
+  .plates {
+    display: grid;
+    grid-template-columns: 43% 57%;
+    padding-top: 2vw;
+    align-items: start;
+  }
+  .plates aside {
+    position: sticky;
+    top: 3vw;
+    padding-right: 3vw;
+  }
+  .plates b {
+    font-size: 20vw;
+  }
+  .plates h1,
+  .plates a {
+    font: 650 5vw/0.98 var(--sans);
+    letter-spacing: -0.06em;
+    margin: 2vw 0;
+    overflow-wrap: anywhere;
+  }
+  .plates p {
+    font-size: 1.8vw;
+  }
+  figure {
+    display: grid;
+    grid-template-columns: 75% auto;
+    gap: 2vw;
+    border-bottom: 3px solid;
+    padding-bottom: 2vw;
+    margin-bottom: 2vw;
+  }
+  figure :global(img) {
+    width: 100%;
+    max-height: 80svh;
+    object-fit: contain;
+    object-position: left;
+  }
+  figcaption {
+    font-size: 2vw;
+  }
+  @media (max-width: 850px) and (orientation: portrait) {
+    .cover {
+      width: min(100%, 54svh);
+      margin: auto;
+      grid-template-columns: 64% 36%;
+      padding-top: 3vw;
+    }
+    strong {
+      font-size: min(43vw, 21svh);
+    }
+    .cover aside {
+      font-size: min(4vw, 2.25svh);
+    }
+    .cover :global(img) {
+      grid-area: 2/1/3/3;
+      justify-self: end;
+      width: min(70vw, 32svh);
+      margin: min(3vw, 1.4svh) 0;
+    }
+    .cover h1 {
+      display: block;
+      font-size: min(16vw, 8svh);
+      padding: 1vw 0 min(3vw, 1.5svh);
+    }
+    .cover h1 span:first-child {
+      font-size: min(17vw, 8.5svh);
+    }
+    .cover h1 span,
+    .cover time {
+      display: block;
+    }
+    .cover h1 span + span,
+    .cover time {
+      padding-left: min(21vw, 11svh);
+    }
+    time {
+      font-size: min(3.7vw, 2svh);
+    }
+    .cover time {
+      margin-top: min(3vw, 1.3svh);
+    }
+    .register a {
+      grid-template-columns: 14% 64% 22%;
+      padding: 4vw 0;
+      row-gap: 1vw;
+    }
+    .register span {
+      display: none;
+    }
+    .register time {
+      grid-column: 2;
+    }
+    .register :global(img) {
+      grid-area: 1/3/3/4;
+      width: 100%;
+    }
+    .register h2,
+    .register b {
+      font-size: 6vw;
+    }
+    .plates,
+    .statement {
+      display: block;
+    }
+    .plates aside {
+      position: static;
+      padding: 7vw 0;
+    }
+    .plates h1,
+    .plates a,
+    .statement h1 {
+      font-size: 10vw;
+    }
+    .plates p,
+    .statement p,
+    figcaption {
+      font-size: 4.4vw;
+    }
+    figure,
+    .statement p {
+      margin: 5vw 0;
+      padding: 0 0 4vw;
+    }
+    .statement {
+      padding-top: 6vw;
+    }
+  }
+</style>

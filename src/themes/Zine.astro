@@ -11,22 +11,21 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
 ---
 
 <div class="zine" class:list={[{ front: view === "home" }]}>
-  <nav aria-label="Publication">
+  <nav aria-label="摄影志">
     <a href={link("home")} aria-current={view === "home" ? "page" : undefined}>
-      {view === "home" ? "Photo zine" : "TR1GRAPHY"}{" "}
-      <span lang="zh-Hant">攝影誌</span>
+      {view === "home" ? "独立摄影志" : "TR1GRAPHY"}
     </a>
     <a
       href={link("index")}
       aria-current={view === "index" ? "page" : undefined}
     >
-      Issues (08)
+      目录 (08)
     </a>
     <a
       href={link("about")}
       aria-current={view === "about" ? "page" : undefined}
     >
-      Colophon
+      关于本刊
     </a>
   </nav>
   {view === "home" ? (
@@ -35,7 +34,7 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
       <a
         class="assemble"
         href={link(featured.id)}
-        aria-label={"Read issue 03 — " + featured.title}
+        aria-label={"阅读第 03 期 · " + featured.title}
       >
         <div class="cut cut-a">
           <Photo photo={featured.photos[0]} sizes="27vw" eager />
@@ -52,18 +51,18 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
         </div>
         <span class="issue-no">03</span>
         <div class="strip">{featured.title}</div>
-        <span class="read">Read issue ↗</span>
+        <span class="read">阅读本期 ↗</span>
       </a>
       <div class="caption">
-        <span>Vol. 03 / 08</span>
+        <span>第 03 期 / 共 08 期</span>
         <time>{featured.date.replaceAll("-", ".")}</time>
-        <span>B&amp;W · {featured.photos.length} plates</span>
+        <span>黑白 · {featured.photos.length} 张</span>
       </div>
     </div>
   ) : view === "index" ? (
     <div class="contents">
       <h1>
-        All issues <i>({number(series.length - 1)})</i>
+        全部期刊 <i>({number(series.length - 1)})</i>
       </h1>
       <div class="shelf">
         {series.map((issue, i) => (
@@ -87,7 +86,7 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
     </div>
   ) : view === "about" ? (
     <div class="credits">
-      <h1>Colophon</h1>
+      <h1>关于本刊</h1>
       <figure>
         <Photo
           photo={series[0].photos[7]}
@@ -96,20 +95,18 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
       </figure>
       <div>
         <p>
-          TR1GRAPHY is a photographic publication in eight parts. Each issue
-          stays with one scene, from the hands at a print fair to the last cable
-          on a stage.
+          TR1GRAPHY 共八期，每期停留在一个现场。从市集摊位前挑选印刷品的手，到舞台上最后一根线缆。
         </p>
         <p lang="zh-Hant">
           一期，一組影像。從書頁到舞台，記下人與物相遇的瞬間。
         </p>
-        <a href={link("index")}>Browse all issues ↗</a>
+        <a href={link("index")}>浏览全部期刊 ↗</a>
       </div>
     </div>
   ) : (
     <article class:list={[{ wide: project.id === "P08" }]}>
       <header style={{ background: project.color, color: project.ink }}>
-        <span>TR1GRAPHY / Issue {project.id.slice(1)}</span>
+        <span>TR1GRAPHY / 第 {project.id.slice(1)} 期</span>
         <h1>{project.title}</h1>
         <time>{project.date}</time>
       </header>
@@ -129,11 +126,11 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
       </div>
       <footer>
         <span>
-          End of issue {project.id.slice(1)} / {project.photos.length} plates
+          第 {project.id.slice(1)} 期完 / 共 {project.photos.length} 张
         </span>
         <p>{project.note}</p>
         <a href={link(following.id)}>
-          Next issue ↗<br />
+          下一期 ↗<br />
           {following.title}
         </a>
       </footer>

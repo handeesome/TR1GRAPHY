@@ -5,7 +5,7 @@ const { href, mobile = false, interactive = false } = Astro.props;
 <div class:list={["mini-site", { mobile, interactive }]}>
   <iframe
     loading="lazy"
-    title={"Preview " + href}
+    title={"预览 " + href}
     tabindex={interactive ? 0 : -1}
     src={href}
     aria-hidden={!interactive}

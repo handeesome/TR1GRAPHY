@@ -1,0 +1,270 @@
+---
+import Nav from "./Nav.astro";
+import Photo from "../components/Photo.astro";
+import { series, type ThemeProps } from "../data/series";
+import { edition, number } from "./edition";
+const { view, project: p } = Astro.props as ThemeProps;
+const { link, next, date } = edition("t11", p);
+const home = view === "home";
+const book = home ? series[7] : p;
+const spreads = home ? [[3], [2, 8]] : [[1], [2, 3], [4, 5], [6, 7], [8, 9]];
+const folio = home ? book.date.replaceAll("-", ".") : date;
+---
+
+<main>
+ <Nav id="t11" view={view} index="目录" title="摄影专著" />
+ {view==="index" ? (
+  <section class="contents">
+    <h1>目录</h1>
+    {series.map((s,i)=><a href={link(s.id)}><i>{number(i+1)}</i>
+      <span>{s.title}</span><Photo photo={s.cover} sizes="12vw" /><time>{s.date.slice(5).replace("-"," / ")}</time>
+    </a>)}
+  </section>
+ ) : view==="about" ? (
+  <section class="imprint">
+    <Photo photo={series[7].photos[6]}/>
+    <div><h1>出版说明</h1><p>八组摄影作品<br/>共七十二幅。</p>
+      <p>摄影　TR1GRAPHY<br/>2026</p>
+      <a href={link("index")}>查看目录 →</a></div>
+  </section>
+ ) : (
+  <section data-book>
+   {spreads.map((frames,i)=><div class="spread" hidden={i!==0}>
+     {i===0 && <div class="title"><h1>{book.title}</h1><time>{folio}</time></div>}
+     {frames.map((n,j)=><figure class:list={{small:i>0&&j===0}}>
+       {home ? <a href={link(book.id)}><Photo photo={book.photos[n-1]} eager={!i}/></a>
+         : <Photo photo={book.photos[n-1]} eager={!i}/>}
+       {i>0 && <figcaption>{number(n)}</figcaption>}
+     </figure>)}
+   </div>)}
+   <footer>
+     <button data-back aria-label="上一跨页">←</button>
+     <span aria-live="polite" data-pages>02 — 03</span>
+     <a href={link(home?book.id:next.id)}>{home?"翻开本册":"下一册"} ↗</a>
+     <button data-forward aria-label="下一跨页">→</button>
+   </footer>
+  </section>
+ )}
+</main>
+<script>
+  const book = document.querySelector<HTMLElement>("[data-book]");
+  if (book) {
+    const pages = Array.from(book.querySelectorAll<HTMLElement>(".spread"));
+    let index = 0;
+    const turn = (delta: number) => {
+      const hadFocus = pages[index].contains(document.activeElement);
+      pages[index].hidden = true;
+      index = (index + delta + pages.length) % pages.length;
+      pages[index].hidden = false;
+      book.querySelector("[data-pages]")!.textContent = [2, 3]
+        .map((n) => String(n + 2 * index).padStart(2, "0"))
+        .join(" — ");
+      if (hadFocus)
+        pages[index].querySelector<HTMLElement>("a,img")?.focus({ preventScroll: true });
+    };
+    book.querySelector<HTMLButtonElement>("[data-back]")!.onclick = () => turn(-1);
+    book.querySelector<HTMLButtonElement>("[data-forward]")!.onclick = () => turn(1);
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        document.querySelector("dialog[open],.escape[open]")
+      )
+        return;
+      if (e.key === "ArrowRight") turn(1);
+      if (e.key === "ArrowLeft") turn(-1);
+    });
+    let x = 0,
+      y = 0;
+    book.ontouchstart = (e) => {
+      x = e.touches[0].clientX;
+      y = e.touches[0].clientY;
+    };
+    book.ontouchend = (e) => {
+      const dx = e.changedTouches[0].clientX - x;
+      if (Math.abs(dx) > Math.max(60, Math.abs(e.changedTouches[0].clientY - y)))
+        turn(dx < 0 ? 1 : -1);
+    };
+  }
+</script>
+<style>
+  main {
+    background: #f6f4ed;
+    color: #312e29;
+    min-height: 100svh;
+    padding-inline: 4vw;
+    --nav-logo: 550 12px var(--sans);
+    --nav-spacing: 0.17em;
+    --nav-rule: none;
+    --nav-font: 16px var(--serif);
+    font:
+      18px var(--serif),
+      var(--zh);
+  }
+  main:has([data-book]) {
+    background: linear-gradient(
+      to right,
+      #f6f4ed calc(50% - 0.5px),
+      #e3dfd3 50%,
+      #f6f4ed calc(50% + 0.5px)
+    );
+  }
+  .spread:not([hidden]),
+  .imprint {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    align-items: center;
+    text-align: center;
+    min-height: calc(100svh - 128px);
+  }
+  h1 {
+    font:
+      400 clamp(32px, 3.7vw, 76px)/1.25 var(--serif),
+      var(--zh);
+    letter-spacing: 0.06em;
+    text-wrap: balance;
+  }
+  .title {
+    width: 82%;
+  }
+  .title h1 {
+    margin-bottom: 4vh;
+  }
+  time {
+    font-size: 16px;
+    letter-spacing: 0.08em;
+  }
+  .spread figure {
+    width: 91%;
+    position: relative;
+    animation: page-in 0.45s ease-out;
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0.3;
+      transform: translateX(9px);
+    }
+  }
+  .spread a {
+    display: block;
+  }
+  .spread :global(img),
+  .imprint :global(img) {
+    width: 100%;
+    max-height: 70svh;
+    margin: auto;
+    object-fit: contain;
+  }
+  .spread .small {
+    width: 67%;
+    margin-top: 9vh;
+  }
+  .small :global(img) {
+    max-height: 53svh;
+  }
+  figcaption {
+    margin-top: 12px;
+    font-size: 14px;
+    font-style: italic;
+  }
+  footer {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3vw;
+    font-size: 15px;
+  }
+  footer button {
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+  }
+  footer span {
+    min-width: 4em;
+    text-align: center;
+  }
+  footer a:hover,
+  footer button:hover,
+  .contents a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .contents {
+    max-width: 840px;
+    margin: 6svh auto;
+    padding-bottom: 80px;
+  }
+  .contents h1 {
+    text-align: center;
+    margin-bottom: 7vh;
+    font-style: italic;
+  }
+  .contents a {
+    display: grid;
+    grid-template-columns: 8% 1fr 18% 18%;
+    align-items: center;
+    border-bottom: 1px solid #d7d4cc;
+    padding: 12px 0;
+    font-size: clamp(21px, 2.4vw, 42px);
+  }
+  .contents :global(img) {
+    height: 70px;
+    object-fit: contain;
+    width: 100%;
+  }
+  .contents i,
+  .contents time {
+    font-size: 14px;
+  }
+  .contents time {
+    text-align: right;
+  }
+  .imprint {
+    gap: 6vw;
+  }
+  .imprint p {
+    margin: 2em 0;
+    line-height: 1.6;
+  }
+  @media (max-width: 700px) {
+    main:has([data-book]) {
+      background: #f6f4ed;
+    }
+    .spread:not([hidden]),
+    .imprint {
+      grid-template-columns: 1fr;
+      align-content: center;
+      gap: 4svh;
+      min-height: calc(100svh - 150px);
+    }
+    .spread figure,
+    .spread .small {
+      width: 96%;
+      margin: 0;
+    }
+    .spread :global(img),
+    .imprint :global(img) {
+      max-height: 34svh;
+    }
+    .title + figure :global(img) {
+      max-height: 48svh;
+    }
+    .spread .small :global(img) {
+      max-height: 27svh;
+    }
+    footer {
+      margin-left: 15vw;
+      gap: 2vw;
+    }
+    .contents a {
+      font-size: 19px;
+      grid-template-columns: 9% 1fr 20% 20%;
+    }
+    .imprint {
+      padding: 7svh 0 80px;
+    }
+  }
+</style>

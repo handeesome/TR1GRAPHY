@@ -1,80 +1,200 @@
 ---
+import { existsSync } from "node:fs";
 import Studio from "../layouts/Studio.astro";
 import Save from "../components/Save.astro";
 import { references } from "../data/references";
 import { themes } from "../data/studio";
+
+const cards = references.map((r) => {
+  const local = import.meta.env.DEV && existsSync(`screenshots/reference-previews/${r.id}.jpg`);
+  const url = r.preview === "demo" ? r.more : r.href;
+  const kind = local ? "原站截图" : r.preview === "link" ? "仅外链" :
+    r.preview.startsWith("https://") ? "原站分享图" : "原站页面";
+  const src = local ? `/reference-preview/${r.id}.jpg` :
+    kind === "原站分享图" ? r.preview : undefined;
+  return { ...r, kind, url, src };
+});
 ---
 
 <Studio
   section="/research/"
-  title="Reference Library"
-  subtitle="B · Independently recreated patterns　　 C · External reference only"
+  title="设计参考"
+  subtitle="B · 独立设计研究　　 C · 仅供外链参考"
 >
-  <select slot="actions" aria-label="Filter references">
-    <option value="">All references ({references.length})</option>
+  <div slot="actions" class="switch" role="group" aria-label="浏览方式">
+    <button type="button" data-view="list" aria-pressed="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M1 3h14M1 8h14M1 13h14" stroke="currentColor" stroke-width="1.5"/>
+      </svg>列表
+    </button>
+    <button type="button" data-view="preview" aria-pressed="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M1 1h5.8v5.8H1zM9 1h5.8v5.8H9zM1 9h5.8v5.8H1zM9 9h5.8v5.8H9z" fill="currentColor"/>
+      </svg>预览
+    </button>
+  </div>
+  <select slot="actions" aria-label="按主题筛选">
+    <option value="">全部参考 ({references.length})</option>
     {themes.map((t) => (
       <option value={t.id}>{t.name}</option>
     ))}
   </select>
-  {references.map((r) => (
-    <article class="rule" id={r.id} data-theme={r.theme}>
-      <div>
-        <div class="mono accent">
-          {r.id} · {r.category}
+  <div id="references" class="grid">
+    {cards.map((r) => (
+      <article class="rule" id={r.id} data-theme={r.theme}>
+        <a class="thumb" href={r.url} target="_blank" rel="noopener noreferrer"
+          aria-label={`在新标签页打开 ${r.name}`} data-image={r.src} data-live={r.kind === "原站页面" || undefined}>
+          <span>{new URL(r.url).hostname.replace(/^www\./, "")} ↗</span>
+        </a>
+        <div class="caption">
+          <div class="mono accent">
+            {r.id} · {r.category}
+            <span class="format"> / {r.kind}</span>
+          </div>
+          <h2>{r.name}</h2>
+          <p>{r.creator}</p>
         </div>
-        <h2>{r.name}</h2>
-        <p>{r.creator}</p>
-      </div>
-      <div>
-        <span class="mono">
-          {r.type}　/　{r.theme}　·　{r.date}
-        </span>
-        <p lang="zh-Hans">
-          {r.observation} {r.lesson}
-        </p>
-        <small>
-          {r.rights}{" "}
-          {r.more && (
-            <a href={r.more} target="_blank" rel="noopener noreferrer">
-              Further reading ↗
-            </a>
-          )}
-        </small>
-      </div>
-      <div>
-        <Save id={r.id} />
-        <a href={r.href} target="_blank" rel="noopener noreferrer" class="go">
-          Visit original ↗
-        </a>
-        <a href={"/themes/" + r.theme + "/"}>
-          {r.type === "B" ? "Open study" : "Related theme"} →
-        </a>
-      </div>
-    </article>
-  ))}
+        <div class="notes">
+          <span class="mono">
+            {r.type}　/　{r.theme}　·　{r.date}
+          </span>
+          <p lang="zh-Hans">
+            {r.observation} {r.lesson}
+          </p>
+          <small>
+            {r.rights}{" "}
+            {r.more && (
+              <a href={r.more} target="_blank" rel="noopener noreferrer">
+                {r.preview === "demo" ? "打开演示" : "延伸阅读"} ↗
+              </a>
+            )}
+          </small>
+        </div>
+        <div class="links">
+          <Save id={r.id} />
+          <a href={r.href} target="_blank" rel="noopener noreferrer" class="go">
+            {r.preview === "demo" ? "设计案例" : "访问原站"} ↗
+          </a>
+          <a href={"/themes/" + r.theme + "/"}>
+            {r.type === "B" ? "查看研究主题" : "相关主题"} →
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
 </Studio>
 <script>
   const filter = document.querySelector<HTMLSelectElement>(".actions select")!;
-  filter.onchange = () =>
-    document
-      .querySelectorAll<HTMLElement>("article")
-      .forEach(
-        (a) => (a.hidden = !!filter.value && a.dataset.theme !== filter.value),
-      );
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-view]");
+  const catalog = document.querySelector<HTMLElement>("#references")!;
+  const entries = catalog.querySelectorAll<HTMLElement>("article");
+  const url = new URL(location.href);
+  filter.value = url.searchParams.get("theme") || "";
+  if (!filter.value) filter.value = "";
+
+  // Only mount live pages near the viewport. Filtering also tears down frames.
+  const resize = new ResizeObserver((changes) => {
+    for (const { target, contentRect } of changes) {
+      const frame = target.querySelector("iframe");
+      if (frame) frame.style.transform = `scale(${contentRect.width / 1280})`;
+    }
+  });
+  function unload(link: HTMLAnchorElement) {
+    resize.unobserve(link);
+    link.querySelector("iframe")?.remove();
+  }
+  const observer = new IntersectionObserver((changes) => {
+    for (const change of changes) {
+      const link = change.target as HTMLAnchorElement;
+      if (!change.isIntersecting || !link.clientWidth) {
+        unload(link);
+        continue;
+      }
+      if (link.querySelector("img, iframe")) continue;
+      if (link.dataset.image) {
+        const image = new Image();
+        image.alt = "";
+        image.decoding = "async";
+        image.referrerPolicy = "no-referrer";
+        image.onerror = () => {
+          image.remove();
+          delete link.dataset.image;
+          link.closest("article")!.querySelector(".format")!.textContent = " / 仅外链";
+        };
+        image.src = link.dataset.image;
+        link.append(image);
+      } else if (link.hasAttribute("data-live")) {
+        const frame = document.createElement("iframe");
+        frame.sandbox.add("allow-scripts", "allow-same-origin");
+        frame.referrerPolicy = "no-referrer";
+        frame.tabIndex = -1;
+        frame.inert = true;
+        frame.setAttribute("aria-hidden", "true");
+        frame.title = link.textContent!.trim();
+        frame.src = link.href;
+        link.append(frame);
+        resize.observe(link);
+      }
+    }
+  }, { rootMargin: "160px 0px" });
+
+  function render(preview: boolean) {
+    catalog.classList.toggle("grid", preview);
+    buttons.forEach((button) => {
+      button.setAttribute("aria-pressed", String((button.dataset.view === "preview") === preview));
+    });
+    for (const entry of entries) {
+      entry.hidden = !!filter.value && entry.dataset.theme !== filter.value;
+      const link = entry.querySelector<HTMLAnchorElement>(".thumb")!;
+      if (preview && !entry.hidden) observer.observe(link);
+      else {
+        observer.unobserve(link);
+        unload(link);
+      }
+    }
+    if (preview) url.searchParams.delete("view");
+    else url.searchParams.set("view", "list");
+    if (filter.value) url.searchParams.set("theme", filter.value);
+    else url.searchParams.delete("theme");
+    url.hash = location.hash;
+    if (url.hash && document.getElementById(url.hash.slice(1))?.hidden) url.hash = "";
+    history.replaceState(history.state, "", url);
+  }
+  buttons.forEach((button) => {
+    button.onclick = () => render(button.dataset.view === "preview");
+  });
+  filter.onchange = () => render(catalog.classList.contains("grid"));
+  render(url.searchParams.get("view") !== "list");
+  if (url.hash) document.getElementById(url.hash.slice(1))?.scrollIntoView();
 </script>
 <style>
+  .switch {
+    display: flex;
+    border: 1px solid #aaa99e;
+  }
+  .switch button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 0 13px;
+    font: 14px var(--sans);
+    white-space: nowrap;
+  }
+  .switch button:hover { color: var(--red); }
+  .switch button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
   article {
     display: grid;
     grid-template-columns: 1fr 1.4fr 0.5fr;
     gap: 3vw;
+    overflow-wrap: anywhere;
   }
-  article:target {
-    background: #eeeae0;
-  }
-  article h2 {
-    margin-top: 12px;
-  }
-  article div:last-child {
+  article:target { background: #eeeae0; }
+  article h2 { margin-top: 12px; }
+  .links {
     display: flex;
     flex-direction: column;
     align-items: end;
@@ -88,18 +208,64 @@ import { themes } from "../data/studio";
     font-size: 12px;
     line-height: 1.6;
   }
-  small a {
-    text-decoration: underline;
+  small a { text-decoration: underline; }
+  #references:not(.grid) :is(.thumb, .format) { display: none; }
+  .grid article {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 16px;
+    padding: 0;
+    border-top: 0;
   }
+  .grid .thumb {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    overflow: hidden;
+    background: #eae9e2;
+    font: 18px var(--mono);
+  }
+  .thumb :global(img), .thumb :global(iframe) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--paper);
+    border: none;
+  }
+  .thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .thumb :global(iframe) {
+    width: 1280px;
+    height: 800px;
+    max-width: none;
+    transform-origin: top left;
+    transform: scale(0);
+  }
+  .grid .caption p, .grid h2, .grid .notes p { margin-top: 6px; }
+  .grid small { margin-bottom: 0; }
+  .grid .links {
+    flex-flow: row wrap;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+    gap: 14px;
+  }
+  .grid .links .go { margin-left: auto; }
   @media (max-width: 760px) {
     article {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
-    article div:last-child {
+    .links {
       align-items: center;
       flex-flow: row wrap;
       gap: 12px;
     }
+    .switch button { padding: 0 9px; }
+    .studio select { padding-inline: 8px; }
   }
 </style>

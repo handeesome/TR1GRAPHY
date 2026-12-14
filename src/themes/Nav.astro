@@ -1,0 +1,62 @@
+---
+import { url } from "../data/series";
+interface Props {
+  id: string;
+  view: string;
+  index: string;
+  title?: string;
+}
+const { id, view, index, title } = Astro.props;
+---
+<header>
+  <a class="word" href={url(id)} aria-current={view==="home"?"page":undefined}>TR1GRAPHY</a>
+  {title && <span>{title}</span>}
+  <nav aria-label="作品集">
+    <a href={url(id,"index")} aria-current={view==="index"?"page":undefined}>{index}</a>
+    <a href={url(id,"about")} aria-current={view==="about"?"page":undefined}>关于</a>
+  </nav>
+</header>
+<style>
+  header,
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header {
+    font: var(--nav-font, 500 14px var(--sans));
+    height: var(--nav-height, 56px);
+    border-bottom: var(--nav-rule, 1px solid);
+    position: relative;
+    z-index: 1;
+  }
+  nav {
+    gap: clamp(14px, 2.2vw, 48px);
+  }
+  a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  a:hover,
+  nav [aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .word {
+    font: var(--nav-logo, 750 17px var(--sans));
+    letter-spacing: var(--nav-spacing, -0.055em);
+  }
+  @media (max-width: 700px) {
+    header {
+      height: 52px;
+      font-size: 13px;
+    }
+    .word {
+      font-size: 15px;
+    }
+    span {
+      display: none;
+    }
+  }
+</style>
