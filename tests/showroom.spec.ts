@@ -118,6 +118,7 @@ for (const [width, height] of [
         "P08",
       );
     }
+    await shot("/interactions/hover-swap/", "hover-swap");
     for (const path of [
       "photography",
       "research",

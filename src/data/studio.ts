@@ -113,7 +113,14 @@ export const legacy = experiments.flatMap((e) =>
     source: "TR1GRAPHY · Vol. 01",
   })),
 );
+export const hoverSwap = {
+  id: "HOV-01",
+  name: "悬停换图",
+  href: "/interactions/hover-swap/",
+  note: "鼠标移入照片，看同一系列的另一张。移出还原，触屏轻点切换。",
+};
 export const interactions = [
+  hoverSwap,
   ...pcs,
   legacy.find((e) => e.id === "legacy-O01")!,
 ];

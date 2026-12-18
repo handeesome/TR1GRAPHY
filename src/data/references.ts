@@ -1,3 +1,10 @@
+// 独立实验的出处只在实验页展示，不关联首页主题。
+export const hoverSwapReference = {
+  name: "M+ 商店 · 神話與怪獸",
+  href: "https://shop.mplus.org.hk/tc/神話與怪獸/",
+  type: "B",
+};
+
 const records = [
   [
     "Loose Joints · Photographs",

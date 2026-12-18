@@ -1,0 +1,114 @@
+---
+import Photo from "../components/Photo.astro";
+import { series } from "../data/series";
+
+const pairs = [
+  [series[5], 1],
+  [series[1], 8],
+  [series[2], 1],
+  [series[3], 2],
+] as const;
+const sizes = "(max-width: 900px) 45vw, 22vw";
+---
+
+<div class="pairs">
+  {pairs.map(([project, frame]) => {
+    const alternate = project.photos[frame - 1];
+    return (
+      <figure>
+        <button
+          type="button"
+          data-swap
+          aria-pressed="false"
+          aria-label={project.title + "，显示第二张"}
+          aria-description={project.cover.alt + " / " + alternate.alt}
+        >
+          <Photo photo={project.cover} sizes={sizes} eager />
+          <Photo photo={alternate} sizes={sizes} eager />
+        </button>
+        <figcaption>{project.title}<span aria-hidden="true"></span></figcaption>
+      </figure>
+    );
+  })}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-swap]").forEach((button) => {
+    const alternate = button.querySelectorAll("img")[1];
+    let requested = false;
+    function show(second: boolean) {
+      requested = second;
+      button.setAttribute("aria-pressed", String(second && alternate.naturalWidth > 0));
+    }
+    alternate.addEventListener("load", () => show(requested));
+    button.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") show(true);
+    });
+    button.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse") show(false);
+    });
+    button.addEventListener("focus", () => {
+      if (button.matches(":focus-visible")) show(true);
+    });
+    button.addEventListener("blur", () => show(false));
+    button.addEventListener("click", (event) => {
+      if (event.pointerType !== "mouse") show(!requested);
+    });
+    button.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") show(false);
+    });
+  });
+</script>
+
+<style>
+  .pairs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 1.6vw;
+  }
+  button {
+    width: 100%;
+    display: grid;
+    background: #ebeae4;
+  }
+  button :global(img) {
+    grid-area: 1 / 1;
+    width: 100%;
+  }
+  button :global(img + img) {
+    opacity: 0;
+    transition: opacity 140ms ease-out;
+  }
+  button[aria-pressed="true"] :global(img + img) {
+    opacity: 1;
+  }
+  figcaption {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 12px;
+    font: 500 clamp(14px, 1.15vw, 19px)/1.4 var(--sans);
+  }
+  span {
+    display: flex;
+    gap: 3px;
+    transform: translateY(-0.25em);
+  }
+  span::before, span::after {
+    content: "";
+    width: 13px;
+    height: 2px;
+    background: var(--line);
+  }
+  button[aria-pressed="false"] + figcaption span::before,
+  button[aria-pressed="true"] + figcaption span::after {
+    background: var(--ink);
+  }
+  @media (max-width: 900px) {
+    .pairs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3vw;
+    }
+  }
+</style>

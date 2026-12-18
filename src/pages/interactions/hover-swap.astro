@@ -1,0 +1,69 @@
+---
+import Page from "../../layouts/Page.astro";
+import Save from "../../components/Save.astro";
+import HoverSwap from "../../experiments/HoverSwap.astro";
+import { hoverSwap } from "../../data/studio";
+import { hoverSwapReference } from "../../data/references";
+---
+
+<Page lang="zh-CN" title={hoverSwap.name}>
+  <main>
+    <header>
+      <a href="/interactions/">← 交互实验</a>
+      <Save id={hoverSwap.id} />
+    </header>
+    <div class="intro">
+      <h1>{hoverSwap.name} <sup class="mono">{hoverSwap.id}</sup></h1>
+      <p>移入照片或用 Tab 聚焦，移开还原。触屏轻点切换。</p>
+    </div>
+    <HoverSwap />
+    <footer>
+      交互参考　<a href={hoverSwapReference.href} target="_blank" rel="noopener noreferrer">{hoverSwapReference.name} ↗</a>
+    </footer>
+  </main>
+</Page>
+<style>
+  main {
+    max-width: 1800px;
+    margin: auto;
+    padding: 0 4vw;
+  }
+  header, .intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  header {
+    min-height: 64px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  a {
+    display: inline-block;
+    padding-block: 14px;
+  }
+  a:hover, sup {
+    color: var(--red);
+  }
+  .intro {
+    align-items: baseline;
+    margin: clamp(28px, 4vw, 72px) 0 clamp(22px, 2.8vw, 52px);
+  }
+  h1 {
+    font: 400 clamp(36px, 4.2vw, 76px)/1.1 var(--zh);
+  }
+  sup {
+    vertical-align: top;
+  }
+  p, footer {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  footer {
+    margin-top: clamp(28px, 4vw, 72px);
+    border-top: 1px solid var(--line);
+  }
+</style>
